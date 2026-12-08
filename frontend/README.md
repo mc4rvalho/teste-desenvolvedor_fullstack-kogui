@@ -1,0 +1,15 @@
+# Frontend Angular
+
+Aplicação Angular standalone para a Plataforma de Publicação de Livros.
+
+## Executar localmente
+
+Requer Node.js compatível com a versão atual do Angular e a API FastAPI em `http://localhost:8000`.
+
+```powershell
+cd frontend
+npm install
+npm start
+```
+
+A interface fica em `http://localhost:4200`. O cliente HTTP usa a API em `http://localhost:8000/api`.
