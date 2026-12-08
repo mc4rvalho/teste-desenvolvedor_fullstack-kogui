@@ -1,17 +1,22 @@
+from pathlib import Path
+
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
     database_url: str = "sqlite:///./app.db"
-    jwt_secret_key: str = "local-development-secret-change-before-deploying"
+    jwt_secret_key: str = Field(min_length=32)
     access_token_expire_minutes: int = 60
     backoffice_name: str = "BackOffice"
     backoffice_email: str = "backoffice@example.com"
     backoffice_login: str = "admin"
-    backoffice_password: str = "change-me-before-deploying"
+    backoffice_password: str = Field(min_length=12)
     media_directory: str = "media"
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8")
 
 
 settings = Settings()

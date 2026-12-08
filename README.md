@@ -28,9 +28,9 @@ Aplicação full stack para publicação e descoberta de livros, desenvolvida pa
 
 O escopo obrigatório será priorizado antes dos diferenciais opcionais (Docker, PostgreSQL e documentação PDF). A interface final também incluirá a capivara desejando boa sorte, conforme o enunciado.
 
-O usuário BackOffice inicial é criado na primeira inicialização usando `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_LOGIN` e `BACKOFFICE_PASSWORD` do arquivo `backend/.env`. Troque a senha e a chave JWT antes de publicar uma instância acessível pela internet.
+O usuário BackOffice inicial é criado uma vez, na primeira inicialização do banco, com os valores de `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_LOGIN` e `BACKOFFICE_PASSWORD` de `backend/.env`. O login padrão é `admin`; defina sua própria senha nesse arquivo. Alterar essas variáveis depois que a conta foi criada não troca automaticamente a senha já armazenada.
 
-Para a execução local com o `.env.example` sem alterações, o login inicial é `admin` e a senha é `change-me-before-deploying`.
+`JWT_SECRET_KEY` é a chave privada usada pela API para assinar tokens de sessão. Ela não é a senha do BackOffice. Mantenha os valores reais somente no `.env`, nunca no GitHub. Para gerar uma chave local, rode `& $pythonExe -c "import secrets; print(secrets.token_hex(32))"` e cole o resultado em `JWT_SECRET_KEY`.
 
 ### Perfis e funcionalidades
 
@@ -86,8 +86,11 @@ $pythonExe = "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe"
 $venvPython = ".\.venv\Scripts\python.exe"
 & $venvPython -m pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 & $venvPython -m uvicorn app.main:app --reload
 ```
+
+No primeiro início, preencha `BACKOFFICE_PASSWORD` com uma senha sua de pelo menos 12 caracteres e substitua o valor de exemplo de `JWT_SECRET_KEY` por uma chave gerada. O `.env` é ignorado pelo Git.
 
 Com a API em execução, a documentação interativa fica em `http://localhost:8000/docs`. O banco SQLite e suas tabelas são inicializados automaticamente na primeira inicialização.
 
