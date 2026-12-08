@@ -1,0 +1,147 @@
+import base64
+
+
+PNG_BYTES = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+)
+
+
+def login(client, identifier: str, password: str) -> str:
+    response = client.post(
+        "/api/auth/login", json={"identificador": identifier, "senha": password}
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["access_token"]
+
+
+def register_writer(client, admin_headers: dict[str, str], login_name: str = "writer") -> dict:
+    response = client.post(
+        "/api/backoffice/writers",
+        headers=admin_headers,
+        json={
+            "nome": f"Escritor {login_name}",
+            "email": f"{login_name}@example.com",
+            "login": login_name,
+            "senha": "writer-password-123",
+        },
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def publish_book(client, writer_headers: dict[str, str], name: str = "Livro de teste") -> dict:
+    files = [
+        ("imagens", (f"capa-{index}.png", PNG_BYTES, "image/png"))
+        for index in range(1, 4)
+    ]
+    response = client.post(
+        "/api/writer/books",
+        headers=writer_headers,
+        data={"nome": name, "descricao": "Uma história para testar.", "disponivel": "true"},
+        files=files,
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def test_reader_registration_login_and_current_user(client):
+    payload = {
+        "nome": "Leitora de Teste",
+        "email": "reader@example.com",
+        "login": "reader",
+        "senha": "reader-password-123",
+    }
+    registered = client.post("/api/auth/register", json=payload)
+    assert registered.status_code == 201
+    assert registered.json()["perfil"] == "LEITOR"
+    assert "senha_hash" not in registered.json()
+
+    duplicate = client.post("/api/auth/register", json=payload)
+    assert duplicate.status_code == 409
+
+    token = login(client, "reader@example.com", payload["senha"])
+    current = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert current.status_code == 200
+    assert current.json()["login"] == "reader"
+
+
+def test_roles_books_favorites_and_private_visibility(client):
+    admin_token = login(client, "admin", "admin-password-123")
+    admin_headers = {"Authorization": f"Bearer {admin_token}"}
+    writer = register_writer(client, admin_headers)
+    writer_token = login(client, writer["login"], "writer-password-123")
+    writer_headers = {"Authorization": f"Bearer {writer_token}"}
+    book = publish_book(client, writer_headers)
+
+    catalog = client.get("/api/books")
+    assert catalog.status_code == 200
+    assert [item["id_livro"] for item in catalog.json()] == [book["id_livro"]]
+    assert client.get(f"/api/books/{book['id_livro']}").status_code == 200
+
+    reader = client.post(
+        "/api/auth/register",
+        json={
+            "nome": "Leitora",
+            "email": "reader@example.com",
+            "login": "reader",
+            "senha": "reader-password-123",
+        },
+    )
+    assert reader.status_code == 201
+    reader_headers = {
+        "Authorization": f"Bearer {login(client, 'reader', 'reader-password-123')}"
+    }
+    favorite = client.post(f"/api/favorites/{book['id_livro']}", headers=reader_headers)
+    assert favorite.status_code == 201
+    assert len(client.get("/api/favorites", headers=reader_headers).json()) == 1
+
+    hidden = client.patch(
+        f"/api/writer/books/{book['id_livro']}/visibility",
+        headers=writer_headers,
+        data={"disponivel": "false"},
+    )
+    assert hidden.status_code == 200
+    assert client.get("/api/books").json() == []
+    assert client.get(f"/api/books/{book['id_livro']}").status_code == 404
+    assert client.get("/api/favorites", headers=reader_headers).json() == []
+    assert client.get(f"/api/books/{book['id_livro']}", headers=writer_headers).status_code == 200
+
+    removed = client.delete(f"/api/favorites/{book['id_livro']}", headers=reader_headers)
+    assert removed.status_code == 204
+
+
+def test_writer_cannot_edit_another_writers_book_and_image_minimum_is_enforced(client):
+    admin_headers = {
+        "Authorization": f"Bearer {login(client, 'admin', 'admin-password-123')}"
+    }
+    writer_one = register_writer(client, admin_headers, "writer-one")
+    writer_two = register_writer(client, admin_headers, "writer-two")
+    first_headers = {
+        "Authorization": f"Bearer {login(client, writer_one['login'], 'writer-password-123')}"
+    }
+    second_headers = {
+        "Authorization": f"Bearer {login(client, writer_two['login'], 'writer-password-123')}"
+    }
+    book = publish_book(client, first_headers)
+
+    denied = client.put(
+        f"/api/writer/books/{book['id_livro']}",
+        headers=second_headers,
+        data={"nome": "Tentativa de edição"},
+    )
+    assert denied.status_code == 403
+
+    too_few_images = client.post(
+        "/api/writer/books",
+        headers=first_headers,
+        data={"nome": "Sem imagens suficientes", "descricao": "Deve falhar."},
+        files=[("imagens", ("uma.png", PNG_BYTES, "image/png"))],
+    )
+    assert too_few_images.status_code == 422
+
+
+def test_protected_routes_require_authentication(client):
+    assert client.get("/api/auth/me").status_code == 401
+    assert client.get("/api/favorites").status_code == 401
+    assert client.get("/api/writer/books").status_code == 401
+    assert client.get("/api/backoffice/books").status_code == 401

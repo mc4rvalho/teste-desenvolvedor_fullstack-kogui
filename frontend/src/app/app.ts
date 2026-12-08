@@ -186,21 +186,22 @@ export class App implements OnInit {
       this.openLogin();
       return;
     }
-    const request = this.favoriteIds.has(book.id_livro)
-      ? this.api.removeFavorite(book.id_livro)
-      : this.api.addFavorite(book.id_livro);
-    request.subscribe({
-      next: () => {
-        if (this.favoriteIds.has(book.id_livro)) this.favoriteIds.delete(book.id_livro);
-        else this.favoriteIds.add(book.id_livro);
-        this.favoriteIds = new Set(this.favoriteIds);
-        if (this.view === 'favorites') this.books = this.books.filter((item) => item.id_livro !== book.id_livro);
-        this.message = this.favoriteIds.has(book.id_livro)
-          ? 'Livro adicionado aos favoritos.'
-          : 'Livro removido dos favoritos.';
-      },
-      error: (error: HttpErrorResponse) => this.fail(error),
-    });
+    const removing = this.favoriteIds.has(book.id_livro);
+    const updateView = () => {
+      if (removing) this.favoriteIds.delete(book.id_livro);
+      else this.favoriteIds.add(book.id_livro);
+      this.favoriteIds = new Set(this.favoriteIds);
+      if (this.view === 'favorites') {
+        this.books = this.books.filter((item) => item.id_livro !== book.id_livro);
+      }
+      this.message = removing ? 'Livro removido dos favoritos.' : 'Livro adicionado aos favoritos.';
+    };
+    const onError = (error: HttpErrorResponse) => this.fail(error);
+    if (removing) {
+      this.api.removeFavorite(book.id_livro).subscribe({ next: updateView, error: onError });
+    } else {
+      this.api.addFavorite(book.id_livro).subscribe({ next: updateView, error: onError });
+    }
   }
 
   openWorkspace(): void {

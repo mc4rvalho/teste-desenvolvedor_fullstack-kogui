@@ -62,16 +62,56 @@ frontend/  Aplicação Angular
 
 ## Executar a API
 
-Requer Python 3.10 ou superior.
+Requer Python 3.10 ou superior. No Windows, confira se o terminal encontra o Python:
+
+```powershell
+python --version
+py -0p
+```
+
+Se o Python não estiver instalado, instale uma versão estável pelo [site oficial](https://www.python.org/downloads/windows/) e habilite **Add Python to PATH** durante a instalação. Feche e reabra o terminal depois.
+
+Se estiver instalado, mas `python` e `py` não o encontrarem, localize a instalação:
+
+```powershell
+Get-ChildItem "$env:LOCALAPPDATA\Programs\Python" -Directory
+```
+
+Neste ambiente, o Python 3.13 está em `Python313\python.exe`. Os comandos abaixo usam esse caminho; ajuste `Python313` se sua pasta mostrar outra versão.
 
 ```powershell
 cd backend
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-uvicorn app.main:app --reload
+$pythonExe = "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe"
+& $pythonExe -m venv .venv
+$venvPython = ".\.venv\Scripts\python.exe"
+& $venvPython -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+& $venvPython -m uvicorn app.main:app --reload
 ```
 
 Com a API em execução, a documentação interativa fica em `http://localhost:8000/docs`. O banco SQLite e suas tabelas são inicializados automaticamente na primeira inicialização.
+
+## Executar o frontend
+
+Em outro terminal:
+
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd start
+```
+
+Abra `http://localhost:4200`. O frontend usa a API local em `http://localhost:8000`.
+
+## Testes e build
+
+```powershell
+cd backend
+& .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+& .\.venv\Scripts\python.exe -m pytest -q
+
+cd ..\frontend
+npm.cmd test -- --watch=false
+npm.cmd run build
+```
 

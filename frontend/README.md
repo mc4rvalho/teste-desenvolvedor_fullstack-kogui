@@ -4,7 +4,7 @@ Aplicação Angular standalone para a Plataforma de Publicação de Livros.
 
 ## Executar localmente
 
-Requer Node.js compatível com a versão atual do Angular e a API FastAPI em `http://localhost:8000`.
+Requer Node.js compatível com a versão atual do Angular e a API FastAPI em `http://localhost:8000`. No PowerShell, use `npm.cmd` caso a política de execução bloqueie `npm.ps1`.
 
 ```powershell
 cd frontend

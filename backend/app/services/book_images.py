@@ -23,7 +23,7 @@ def media_path() -> Path:
 async def save_book_images(files: list[UploadFile]) -> list[str]:
     if len(files) < MINIMUM_BOOK_IMAGES:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail="Cada livro deve possuir pelo menos 3 imagens.",
         )
 
