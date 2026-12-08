@@ -10,6 +10,13 @@ class ReaderRegistration(BaseModel):
     senha: str = Field(min_length=8, max_length=128)
 
 
+class WriterRegistration(BaseModel):
+    nome: str = Field(min_length=2, max_length=120)
+    email: EmailStr
+    login: str = Field(min_length=3, max_length=80, pattern=r"^[A-Za-z0-9_.-]+$")
+    senha: str = Field(min_length=8, max_length=128)
+
+
 class UserPublic(BaseModel):
     id_usuario: int
     nome: str

@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401 - registra as entidades no metadata do SQLAlchemy
 from app.api.auth import router as auth_router
+from app.api.backoffice import router as backoffice_router
 from app.api.books import router as books_router
 from app.api.favorites import router as favorites_router
 from app.api.writer import router as writer_router
@@ -38,6 +39,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(backoffice_router)
 app.include_router(books_router)
 app.include_router(favorites_router)
 app.include_router(writer_router)
