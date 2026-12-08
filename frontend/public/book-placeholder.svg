@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 620" fill="none">
+  <rect width="480" height="620" rx="8" fill="#EDE4D6"/>
+  <path d="M240 124c-61 0-110 49-110 110v170h220V234c0-61-49-110-110-110Z" fill="#D4A97E"/>
+  <path d="M178 235c15-16 36-16 51 0m22 0c15-16 36-16 51 0" stroke="#73513E" stroke-width="9" stroke-linecap="round"/>
+  <path d="M239 259v18m0 0c-11 12-25 12-38 1m38-1c11 12 25 12 38 1" stroke="#73513E" stroke-width="7" stroke-linecap="round"/>
+  <path d="M155 406h170m-142 26h114" stroke="#A48C70" stroke-width="5" stroke-linecap="round"/>
+  <text x="240" y="502" fill="#6A7165" font-family="Georgia,serif" font-size="24" text-anchor="middle">UMA HISTÓRIA ESPERA</text>
+</svg>

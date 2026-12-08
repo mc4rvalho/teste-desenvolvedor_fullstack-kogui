@@ -1,0 +1,15 @@
+# Python
+backend/.env
+backend/.venv/
+backend/**/__pycache__/
+backend/**/*.py[cod]
+backend/app.db
+
+# Uploaded files are stored outside version control.
+backend/media/*
+!backend/media/.gitkeep
+
+# Angular
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/

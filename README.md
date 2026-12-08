@@ -28,6 +28,29 @@ O escopo obrigatório será priorizado antes dos diferenciais opcionais (Docker,
 
 O usuário BackOffice inicial é criado na primeira inicialização usando `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_LOGIN` e `BACKOFFICE_PASSWORD` do arquivo `backend/.env`. Troque a senha e a chave JWT antes de publicar uma instância acessível pela internet.
 
+Para a execução local com o `.env.example` sem alterações, o login inicial é `admin` e a senha é `change-me-before-deploying`.
+
+### Perfis e funcionalidades
+
+- **Visitante:** consulta o catálogo de livros disponíveis, filtra por título ou autor e recebe sugestões de autocomplete.
+- **Leitor:** cria a própria conta e pode adicionar ou remover favoritos.
+- **Escritor:** cadastrado pelo BackOffice; publica e altera apenas os próprios livros.
+- **BackOffice:** conta inicial criada no primeiro início da API; cadastra escritores e administra qualquer publicação.
+
+A API valida os dados e o perfil em cada operação. Os arquivos enviados são aceitos nos formatos JPEG, PNG e WEBP, limitados a 5 MB cada; livro novo ou substituição de imagens exige pelo menos três arquivos. A API serve as imagens pela rota `/media`.
+
+### Rotas principais
+
+| Contexto | Rotas |
+| --- | --- |
+| Autenticação | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` |
+| Catálogo público | `GET /api/books`, `GET /api/books/autocomplete`, `GET /api/books/{id}` |
+| Favoritos do leitor | `GET /api/favorites`, `POST /api/favorites/{id}`, `DELETE /api/favorites/{id}` |
+| Escritor | `GET/POST /api/writer/books`, `PUT /api/writer/books/{id}`, `PATCH /api/writer/books/{id}/visibility` |
+| BackOffice | `GET/POST /api/backoffice/writers`, `GET /api/backoffice/books`, `PUT /api/backoffice/books/{id}` |
+
+Os contratos completos ficam na documentação OpenAPI em `/docs` quando a API está em execução.
+
 ## Estrutura
 
 ```text
