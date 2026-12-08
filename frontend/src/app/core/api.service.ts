@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 
 import {
   AuthResponse,
@@ -56,8 +56,10 @@ export class ApiService {
   }
 
   autocomplete(q: string): Observable<AutocompleteSuggestions> {
+    const term = q.trim();
+    if (!term) return of({ titulos: [], autores: [] });
     return this.http.get<AutocompleteSuggestions>(`${API_URL}/books/autocomplete`, {
-      params: { q },
+      params: { q: term },
     });
   }
 

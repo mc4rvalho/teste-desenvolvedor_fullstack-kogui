@@ -39,7 +39,7 @@ O usuário BackOffice inicial é criado uma vez, na primeira inicialização do 
 - **Escritor:** cadastrado pelo BackOffice; publica e altera apenas os próprios livros.
 - **BackOffice:** conta inicial criada no primeiro início da API; cadastra escritores e administra qualquer publicação.
 
-A API valida os dados e o perfil em cada operação. Os arquivos enviados são aceitos nos formatos JPEG, PNG e WEBP, limitados a 5 MB cada; livro novo ou substituição de imagens exige pelo menos três arquivos. A API serve as imagens pela rota `/media`.
+A API valida os dados e o perfil em cada operação. Os arquivos enviados são aceitos nos formatos JPEG, PNG e WEBP, limitados a 5 MB cada; um livro novo precisa de pelo menos três imagens. Na edição, o escritor/BackOffice pode adicionar imagens em seleções separadas ou marcar imagens existentes para remoção, desde que o livro continue com pelo menos três no total. A API serve as imagens pela rota `/media`.
 
 ### Rotas principais
 

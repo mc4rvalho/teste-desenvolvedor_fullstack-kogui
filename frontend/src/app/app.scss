@@ -80,6 +80,8 @@
 .book-info { padding: 14px 2px 0; }
 .book-author { display: block; color: #a37c77; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
 .book-info h3 { margin: 5px 0 6px; color: var(--ink); font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 600; line-height: 1.25; }
+.book-title-button { padding: 0; border: 0; color: inherit; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.book-title-button:hover { color: #bf4d78; }
 .book-info > p { min-height: 37px; margin: 0; overflow: hidden; color: #7d8981; font-size: 10px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .book-meta { margin-top: 14px; padding-top: 10px; display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); color: #9aa29c; font-size: 9px; }
 .book-meta button { padding: 0; border: 0; color: #45645a; background: transparent; font-size: 9px; font-weight: 700; }
@@ -120,6 +122,16 @@ textarea { resize: vertical; }
 .status-pill, .role-tag { padding: 5px 8px; border-radius: 20px; color: #55745f; background: #edf4e9; font-size: 8px; font-weight: 700; white-space: nowrap; }
 .status-pill.unavailable { color: #8b7773; background: #f2eeeb; }
 .managed-actions { display: flex; gap: 8px; }
+.managed-actions button:disabled { cursor: not-allowed; opacity: .45; transform: none; }
+.managed-image-editor { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); background: #fbf9f5; }
+.managed-image-editor > strong { color: #586b62; font-size: 10px; }
+.image-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 9px; }
+.image-edit-grid figure { position: relative; min-width: 0; margin: 0; padding: 5px; border: 1px solid #e3dfd6; background: #fff; }
+.image-edit-grid img { display: block; width: 100%; height: 105px; object-fit: cover; background: #eee4d6; }
+.image-edit-grid figcaption { overflow: hidden; padding-top: 4px; color: #78847d; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.image-edit-grid figure.marked-for-removal { opacity: .48; }
+.image-edit-grid figure.marked-for-removal img { filter: grayscale(1); }
+.image-remove { width: 100%; min-height: 24px; margin-top: 4px; border: 0; color: #9a405f; background: #f9e9ef; font-size: 9px; font-weight: 700; }
 .compact-file { padding: 9px; }
 .compact-file input { margin-bottom: 0 !important; }
 .writer-list { margin-top: 25px; }
@@ -149,6 +161,19 @@ textarea { resize: vertical; }
 .auth-switch { margin-top: 19px !important; text-align: center; }
 .auth-switch button { padding: 0; border: 0; color: #c84979; background: transparent; font-size: inherit; font-weight: 700; }
 .field-hint { display: inline; margin-left: 4px; color: #99a19b; font-weight: 400; }
+.book-detail-modal { width: min(100%, 880px); }
+.book-detail-layout { display: grid; grid-template-columns: minmax(250px, .9fr) 1.1fr; align-items: center; gap: 30px; }
+.book-detail-gallery { position: relative; min-height: 280px; background: #eee4d6; }
+.book-detail-gallery > img { display: block; width: 100%; height: min(58vh, 500px); object-fit: contain; }
+.gallery-controls { position: absolute; inset: auto 10px 10px; display: flex; align-items: center; justify-content: space-between; color: #fff; text-shadow: 0 1px 4px #000; }
+.gallery-controls button { width: 34px; height: 34px; border: 0; border-radius: 50%; color: var(--ink); background: #fffe; font-size: 20px; }
+.gallery-controls span { padding: 5px 8px; border-radius: 20px; background: #102b2680; font-size: 10px; }
+.book-detail-copy h2 { margin: 13px 0; font-size: clamp(26px, 4vw, 38px); }
+.book-detail-copy > p { margin: 0 0 23px; color: #64746c; font-size: 13px; line-height: 1.8; white-space: pre-wrap; }
+.book-detail-thumbnails { display: flex; gap: 8px; margin-top: 15px; overflow-x: auto; }
+.book-detail-thumbnails button { flex: 0 0 60px; height: 70px; padding: 3px; border: 1px solid transparent; background: transparent; }
+.book-detail-thumbnails button.selected { border-color: var(--pink); }
+.book-detail-thumbnails img { width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 860px) {
   .hero { min-height: 410px; padding-left: 8vw; }
@@ -193,6 +218,10 @@ textarea { resize: vertical; }
   .footer-capivara { grid-row: auto; grid-column: 1; }
   .site-footer > small { grid-column: 1; }
   .auth-modal { padding: 31px 23px 25px; }
+  .book-detail-layout { grid-template-columns: 1fr; gap: 18px; }
+  .book-detail-gallery { min-height: 200px; }
+  .book-detail-gallery > img { height: min(44vh, 360px); }
+  .book-detail-copy h2 { margin: 8px 0; }
 }
 @media (max-width: 380px) {
   .book-grid { grid-template-columns: 1fr; }

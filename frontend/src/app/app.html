@@ -58,9 +58,9 @@
       <div class="search-row">
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input aria-label="Buscar livros" placeholder="Busque por título ou autor..." [(ngModel)]="query" name="catalogSearch" (input)="onSearchInput()" (keydown.enter)="loadBooks()" />
+          <input aria-label="Buscar livros" placeholder="Busque por título ou autor..." [(ngModel)]="query" name="catalogSearch" (input)="onSearchInput()" (keydown.enter)="searchCatalog()" />
           @if (query || authorFilter) {
-            <button class="clear-search" aria-label="Limpar busca" (click)="query = ''; authorFilter = ''; suggestions = []; loadBooks()">×</button>
+            <button class="clear-search" aria-label="Limpar busca" (click)="clearSearch()">×</button>
           }
           @if (suggestions.length) {
             <div class="suggestion-list">
@@ -74,7 +74,7 @@
           <button [class.selected]="suggestionKind === 'title'" (click)="toggleSuggestionKind('title')">Título</button>
           <button [class.selected]="suggestionKind === 'author'" (click)="toggleSuggestionKind('author')">Autor</button>
         </div>
-        <button class="button button-primary search-submit" (click)="loadBooks()">Buscar <span aria-hidden="true">→</span></button>
+        <button class="button button-primary search-submit" (click)="searchCatalog()">Buscar <span aria-hidden="true">→</span></button>
       </div>
 
       @if (authorFilter) {
@@ -99,9 +99,9 @@
               </div>
               <div class="book-info">
                 <span class="book-author">{{ book.autor.nome }}</span>
-                <h3>{{ book.nome }}</h3>
+                <h3><button class="book-title-button" (click)="openBookDetails(book)">{{ book.nome }}</button></h3>
                 <p>{{ book.descricao }}</p>
-                <div class="book-meta"><span>{{ book.imagens.length }} imagens</span><button (click)="isReader ? toggleFavorite(book) : openLogin()">{{ isReader ? (favoriteIds.has(book.id_livro) ? 'Salvo ♥' : 'Salvar ♡') : 'Quero ler ↗' }}</button></div>
+                <div class="book-meta"><span>{{ book.imagens.length }} imagens</span><button (click)="openBookDetails(book)">{{ isReader ? 'Quero ler ↗' : 'Ver detalhes ↗' }}</button></div>
               </div>
             </article>
           }
@@ -126,7 +126,7 @@
           @for (book of books; track book.id_livro) {
             <article class="book-card">
               <div class="cover-wrap"><img class="book-cover" [src]="imageUrl(book.imagens[0]?.caminho)" [alt]="'Capa de ' + book.nome" /><button class="favorite-button is-favorite" aria-label="Remover dos favoritos" (click)="toggleFavorite(book)">♥</button></div>
-              <div class="book-info"><span class="book-author">{{ book.autor.nome }}</span><h3>{{ book.nome }}</h3><p>{{ book.descricao }}</p><div class="book-meta"><span>Na sua estante</span><button (click)="toggleFavorite(book)">Remover ×</button></div></div>
+              <div class="book-info"><span class="book-author">{{ book.autor.nome }}</span><h3><button class="book-title-button" (click)="openBookDetails(book)">{{ book.nome }}</button></h3><p>{{ book.descricao }}</p><div class="book-meta"><button (click)="openBookDetails(book)">Ver detalhes ↗</button><button (click)="toggleFavorite(book)">Remover ×</button></div></div>
             </article>
           }
         </div>
@@ -145,7 +145,14 @@
           <form class="management-form" (ngSubmit)="createBook()">
             <label>Nome do livro<input required minlength="1" maxlength="180" [(ngModel)]="bookDraft.nome" name="bookName" /></label>
             <label class="full-field">Descrição<textarea required rows="3" [(ngModel)]="bookDraft.descricao" name="bookDescription"></textarea></label>
-            <label class="file-field">Imagens do livro <span>JPEG, PNG ou WEBP · até 5 MB cada · mínimo 3</span><input required type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onImagesSelected($event)" /><small>{{ selectedImages.length ? selectedImages.length + ' imagem(ns) selecionada(s)' : 'Nenhum arquivo selecionado' }}</small></label>
+            <label class="file-field">Imagens do livro <span>JPEG, PNG ou WEBP · até 5 MB cada · mínimo 3 no total. Você pode selecionar arquivos em etapas.</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onImagesSelected($event)" /><small>{{ selectedImages.length }} imagem(ns) adicionada(s)</small></label>
+            @if (selectedImages.length) {
+              <div class="image-edit-grid full-field">
+                @for (file of selectedImages; track $index) {
+                  <figure><img [src]="selectedImagePreviews[$index]" [alt]="file.name" /><figcaption>{{ file.name }}</figcaption><button type="button" class="image-remove" (click)="removeSelectedImage($index)" [attr.aria-label]="'Remover ' + file.name">×</button></figure>
+                }
+              </div>
+            }
             <label class="check-field"><input type="checkbox" [(ngModel)]="bookDraft.disponivel" name="bookAvailable" /> Disponível no catálogo</label>
             <button class="button button-primary" type="submit">Publicar livro <span>→</span></button>
           </form>
@@ -180,8 +187,22 @@
                   <label>Nome<input [(ngModel)]="editDrafts[book.id_livro].nome" [name]="'edit-name-' + book.id_livro" /></label>
                   <label>Descrição<textarea rows="2" [(ngModel)]="editDrafts[book.id_livro].descricao" [name]="'edit-description-' + book.id_livro"></textarea></label>
                   <label class="check-field"><input type="checkbox" [(ngModel)]="editDrafts[book.id_livro].disponivel" [name]="'edit-available-' + book.id_livro" /> Disponível no catálogo</label>
-                  <label class="file-field compact-file">Substituir imagens <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onEditImagesSelected(book.id_livro, $event)" /><small>{{ editImages[book.id_livro]?.length ? editImages[book.id_livro].length + ' imagem(ns) selecionada(s)' : 'Opcional · mínimo 3 imagens' }}</small></label>
-                  <div class="managed-actions"><button class="button button-primary button-small" (click)="saveBook(book)">Salvar alterações</button>@if (isWriter) { <button class="button button-outline button-small" (click)="toggleVisibility(book)">{{ book.disponivel ? 'Ocultar' : 'Publicar' }}</button> }</div>
+                  <div class="managed-image-editor">
+                    <strong>Imagens ({{ book.imagens.length - (imagesToRemove[book.id_livro]?.length ?? 0) + (editImages[book.id_livro]?.length ?? 0) }}/3 mín.)</strong>
+                    <div class="image-edit-grid">
+                      @for (image of book.imagens; track image.id_imagem_livro) {
+                        <figure [class.marked-for-removal]="imagesToRemove[book.id_livro]?.includes(image.id_imagem_livro)">
+                          <img [src]="imageUrl(image.caminho)" [alt]="'Imagem ' + image.ordem + ' de ' + book.nome" />
+                          <button type="button" class="image-remove" (click)="toggleExistingImageRemoval(book.id_livro, image.id_imagem_livro)">{{ imagesToRemove[book.id_livro]?.includes(image.id_imagem_livro) ? 'Manter' : 'Remover' }}</button>
+                        </figure>
+                      }
+                      @for (file of editImages[book.id_livro] ?? []; track $index) {
+                        <figure><img [src]="editImagePreviews[book.id_livro][$index]" [alt]="file.name" /><figcaption>{{ file.name }}</figcaption><button type="button" class="image-remove" (click)="removeEditImage(book.id_livro, $index)">×</button></figure>
+                      }
+                    </div>
+                    <label class="file-field compact-file">Adicionar imagens <span>Pode escolher uma imagem por vez ou várias.</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onEditImagesSelected(book.id_livro, $event)" /></label>
+                  </div>
+                  <div class="managed-actions"><button class="button button-primary button-small" [disabled]="book.imagens.length - (imagesToRemove[book.id_livro]?.length ?? 0) + (editImages[book.id_livro]?.length ?? 0) < 3" (click)="saveBook(book)">Salvar alterações</button>@if (isWriter) { <button class="button button-outline button-small" (click)="toggleVisibility(book)">{{ book.disponivel ? 'Ocultar' : 'Publicar' }}</button> }</div>
                 </div>
               </article>
             }
@@ -224,6 +245,39 @@
         <p class="auth-switch">Já tem conta? <button (click)="authMode = 'login'">Entrar</button></p>
       }
       @if (message) { <p class="feedback" role="status">{{ message }}</p> }
+    </section>
+  </div>
+}
+
+@if (selectedBook) {
+  <div class="modal-backdrop" (click)="closeBookDetails()" (keydown.escape)="closeBookDetails()">
+    <section class="auth-modal book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="book-detail-title" (click)="$event.stopPropagation()">
+      <button class="modal-close" aria-label="Fechar detalhes" (click)="closeBookDetails()">×</button>
+      <div class="book-detail-layout">
+        <div class="book-detail-gallery">
+          <img [src]="imageUrl(selectedBook.imagens[selectedBookImageIndex]?.caminho)" [alt]="'Imagem ' + (selectedBookImageIndex + 1) + ' de ' + selectedBook.nome" />
+          @if (selectedBook.imagens.length > 1) {
+            <div class="gallery-controls">
+              <button aria-label="Imagem anterior" (click)="changeDetailImage(-1)">←</button>
+              <span>{{ selectedBookImageIndex + 1 }} / {{ selectedBook.imagens.length }}</span>
+              <button aria-label="Próxima imagem" (click)="changeDetailImage(1)">→</button>
+            </div>
+          }
+        </div>
+        <div class="book-detail-copy">
+          <span class="eyebrow eyebrow-dark">{{ selectedBook.autor.nome }} · {{ selectedBook.imagens.length }} imagens</span>
+          <h2 id="book-detail-title">{{ selectedBook.nome }}</h2>
+          <p>{{ selectedBook.descricao }}</p>
+          @if (isReader) {
+            <button class="button button-primary" (click)="toggleFavorite(selectedBook)">{{ favoriteIds.has(selectedBook.id_livro) ? 'Remover dos favoritos ♥' : 'Salvar nos favoritos ♡' }}</button>
+          }
+        </div>
+      </div>
+      <div class="book-detail-thumbnails">
+        @for (image of selectedBook.imagens; track image.id_imagem_livro; let index = $index) {
+          <button [class.selected]="selectedBookImageIndex === index" (click)="selectedBookImageIndex = index" [attr.aria-label]="'Ver imagem ' + (index + 1)"><img [src]="imageUrl(image.caminho)" [alt]="'Miniatura ' + (index + 1)" /></button>
+        }
+      </div>
     </section>
   </div>
 }

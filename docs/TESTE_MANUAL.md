@@ -40,10 +40,13 @@ Para encerrar, pressione **Ctrl+C** no terminal de cada serviço.
 Há uma conta demo gerada pelo seed. Use o login `demo_writer` e a senha definida em `DEMO_WRITER_PASSWORD` no `backend/.env`.
 
 1. Entre e abra **Painel de gestão**; os livros demo aparecem, inclusive os indisponíveis quando você os ocultar.
-2. Edite o título/descrição, substitua a disponibilidade e salve.
-3. Crie um livro com nome, descrição e **três ou mais** arquivos JPEG, PNG ou WEBP (até 5 MB cada).
-4. Tente enviar apenas duas imagens; a API deve rejeitar com 422.
-5. Oculte um livro e confira que ele desaparece do catálogo público.
+2. Edite o título/descrição e disponibilidade. As imagens atuais aparecem em miniaturas; marque **Remover** nas que quer excluir e **Manter** para cancelar essa marcação.
+3. Para adicionar imagens, escolha uma ou várias vezes no campo **Adicionar imagens**; as seleções são acumuladas e pré-visualizadas. Salve quando o total restante/adicionado for pelo menos três.
+4. Crie um livro com nome, descrição e **três ou mais** arquivos JPEG, PNG ou WEBP (até 5 MB cada). Na criação, também pode escolher os arquivos em etapas; a tela acumula as escolhas.
+5. Tente publicar com apenas duas imagens ou remover imagens deixando menos de três; a API deve rejeitar com 422.
+6. Oculte um livro e confira que ele desaparece do catálogo público.
+
+No catálogo, **Quero ler** (Leitor) e **Ver detalhes** (Visitante/Escritor/BackOffice) abrem a descrição e galeria. Apenas leitores veem as ações de favoritos; salvar/remover favorito é separado da abertura dos detalhes.
 
 ## 5. BackOffice
 

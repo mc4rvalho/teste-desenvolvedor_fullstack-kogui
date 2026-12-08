@@ -263,7 +263,7 @@ def build_document():
             [
                 ("Visitante", "Acessar o portal sem login.", "Listar, filtrar e pesquisar livros disponíveis; usar autocomplete."),
                 ("Leitor", "Criar conta no portal.", "Tudo do visitante; favoritar, desfavoritar e consultar a própria estante."),
-                ("Escritor", "Usar conta demo ou ser cadastrado pelo BackOffice.", "Listar livros próprios; publicar, editar, substituir imagens e controlar visibilidade."),
+                ("Escritor", "Usar conta demo ou ser cadastrado pelo BackOffice.", "Listar livros próprios; publicar, editar e controlar visibilidade. Imagens podem ser adicionadas em etapas ou removidas mantendo o mínimo de três."),
                 ("BackOffice", "Conta administrativa criada pelo seed inicial.", "Cadastrar escritores; listar e editar todas as publicações."),
             ],
             [24 * mm, 48 * mm, 88 * mm],
@@ -301,7 +301,7 @@ def build_document():
                 ("GET /api/books/{id}", "Público / dono / BO", "Detalhe disponível; item oculto é restrito."),
                 ("GET/POST/DELETE /api/favorites", "LEITOR", "Consultar, adicionar ou remover favoritos."),
                 ("GET/POST /api/writer/books", "ESCRITOR", "Listar obras próprias e publicar multipart/form-data."),
-                ("PUT /api/writer/books/{id}", "ESCRITOR dono", "Atualizar dados e, opcionalmente, substituir imagens."),
+                ("PUT /api/writer/books/{id}", "ESCRITOR dono", "Atualizar dados; adicionar arquivos em etapas e remover imagens existentes, mantendo três no total."),
                 ("PATCH /api/writer/books/{id}/visibility", "ESCRITOR dono", "Definir disponibilidade."),
                 ("GET/POST /api/backoffice/writers", "BACKOFFICE", "Listar e cadastrar escritores."),
                 ("GET /api/backoffice/books", "BACKOFFICE", "Listar todas as publicações."),
@@ -336,7 +336,7 @@ def build_document():
         p("7. Evidências de validação", "Section"),
         p(
             "Os testes automatizados cobrem cadastro, hash implícito na autenticação, login, consulta /me, "
-            "restrição de rotas sem token, permissões de escritor/BackOffice, upload com o mínimo de imagens, "
+                "restrição de rotas sem token, permissões de escritor/BackOffice, upload, adição e remoção de imagens com o mínimo de três, "
             "favoritos, visibilidade, busca, autocomplete, paginação e seed idempotente. O teste unitário Angular "
             "confirma a renderização do catálogo e da mensagem da capivara."
         ),

@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { ApiService } from './core/api.service';
 import { Book, User } from './core/api.models';
+import { environment } from '../environments/environment';
 
 type View = 'catalog' | 'favorites' | 'workspace';
 
@@ -13,7 +14,7 @@ type View = 'catalog' | 'favorites' | 'workspace';
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   user: User | null = null;
   books: Book[] = [];
   currentPage = 1;
@@ -30,7 +31,12 @@ export class App implements OnInit {
   message = '';
   isLoading = false;
   selectedImages: File[] = [];
+  selectedImagePreviews: string[] = [];
   editImages: Record<number, File[]> = {};
+  editImagePreviews: Record<number, string[]> = {};
+  imagesToRemove: Record<number, number[]> = {};
+  selectedBook: Book | null = null;
+  selectedBookImageIndex = 0;
   readerDraft = { nome: '', email: '', login: '', senha: '' };
   loginDraft = { identificador: '', senha: '' };
   bookDraft = { nome: '', descricao: '', disponivel: true };
@@ -39,12 +45,18 @@ export class App implements OnInit {
   editDrafts: Record<number, { nome: string; descricao: string; disponivel: boolean }> = {};
   private searchTimer?: ReturnType<typeof setTimeout>;
 
-  constructor(private readonly api: ApiService) {}
+  constructor(private readonly api: ApiService, private readonly changeDetector: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.user = this.api.currentUser;
     this.loadBooks();
     if (this.user?.perfil === 'LEITOR') this.loadFavoriteIds();
+  }
+
+  ngOnDestroy(): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.selectedImagePreviews.forEach((url) => URL.revokeObjectURL(url));
+    Object.values(this.editImagePreviews).flat().forEach((url) => URL.revokeObjectURL(url));
   }
 
   get isReader(): boolean {
@@ -61,20 +73,22 @@ export class App implements OnInit {
 
   imageUrl(path: string | undefined): string {
     if (!path) return '/book-placeholder.svg';
-    return path.startsWith('http') ? path : `http://localhost:8000${path}`;
+    return path.startsWith('http') ? path : `${environment.apiUrl}${path}`;
   }
 
   loadBooks(): void {
+    this.message = '';
     this.isLoading = true;
     this.api.listBooks({
-      q: this.query || undefined,
-      author: this.authorFilter || undefined,
+      q: this.query.trim() || undefined,
+      author: this.authorFilter.trim() || undefined,
       page: this.currentPage,
     }).subscribe({
       next: (books) => {
         this.books = books;
         this.hasNextPage = books.length === this.pageSize;
         this.isLoading = false;
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -82,6 +96,7 @@ export class App implements OnInit {
 
   onSearchInput(): void {
     this.currentPage = 1;
+    this.message = '';
     if (this.searchTimer) clearTimeout(this.searchTimer);
     if (!this.query.trim()) {
       this.suggestions = [];
@@ -90,17 +105,25 @@ export class App implements OnInit {
       return;
     }
     this.searchTimer = setTimeout(() => {
-      this.api.autocomplete(this.query.trim()).subscribe({
+      const term = this.query.trim();
+      this.api.autocomplete(term).subscribe({
         next: (result) => {
           this.suggestions = this.suggestionKind === 'title' ? result.titulos : result.autores;
+          this.refreshView();
         },
-        error: () => (this.suggestions = []),
+        error: () => {
+          this.suggestions = [];
+          this.refreshView();
+        },
       });
-      this.authorFilter = '';
-      this.api.listBooks({ q: this.query.trim(), page: this.currentPage }).subscribe({
+      const filters = this.suggestionKind === 'author'
+        ? { author: term, page: this.currentPage }
+        : { q: term, page: this.currentPage };
+      this.api.listBooks(filters).subscribe({
         next: (books) => {
           this.books = books;
           this.hasNextPage = books.length === this.pageSize;
+          this.refreshView();
         },
         error: (error: HttpErrorResponse) => this.fail(error),
       });
@@ -118,6 +141,43 @@ export class App implements OnInit {
       this.authorFilter = '';
     }
     this.loadBooks();
+  }
+
+  searchCatalog(): void {
+    this.currentPage = 1;
+    this.suggestions = [];
+    if (this.suggestionKind === 'author' && this.query.trim()) {
+      this.authorFilter = this.query.trim();
+      this.query = '';
+    } else {
+      this.query = this.query.trim();
+      this.authorFilter = '';
+    }
+    this.loadBooks();
+  }
+
+  clearSearch(): void {
+    this.query = '';
+    this.authorFilter = '';
+    this.suggestions = [];
+    this.message = '';
+    this.currentPage = 1;
+    this.loadBooks();
+  }
+
+  openBookDetails(book: Book): void {
+    this.selectedBook = book;
+    this.selectedBookImageIndex = 0;
+  }
+
+  closeBookDetails(): void {
+    this.selectedBook = null;
+  }
+
+  changeDetailImage(step: number): void {
+    if (!this.selectedBook?.imagens.length) return;
+    const count = this.selectedBook.imagens.length;
+    this.selectedBookImageIndex = (this.selectedBookImageIndex + step + count) % count;
   }
 
   toggleSuggestionKind(kind: 'title' | 'author'): void {
@@ -157,6 +217,7 @@ export class App implements OnInit {
         this.message = `Bem-vindo(a), ${result.usuario.nome}!`;
         if (this.isReader) this.loadFavoriteIds();
         if (this.isWriter || this.isBackoffice) this.openWorkspace();
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -169,6 +230,7 @@ export class App implements OnInit {
         this.readerDraft = { nome: '', email: '', login: '', senha: '' };
         this.authMode = 'login';
         this.message = 'Cadastro concluído. Entre com seu login e senha.';
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -179,8 +241,8 @@ export class App implements OnInit {
     this.user = null;
     this.view = 'catalog';
     this.favoriteIds.clear();
-    this.message = 'Você saiu da sua conta.';
     this.loadBooks();
+    this.message = 'Você saiu da sua conta.';
   }
 
   openFavorites(): void {
@@ -194,6 +256,7 @@ export class App implements OnInit {
       next: (books) => {
         this.books = books;
         this.favoriteIds = new Set(books.map((book) => book.id_livro));
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -214,6 +277,7 @@ export class App implements OnInit {
         this.books = this.books.filter((item) => item.id_livro !== book.id_livro);
       }
       this.message = removing ? 'Livro removido dos favoritos.' : 'Livro adicionado aos favoritos.';
+      this.refreshView();
     };
     const onError = (error: HttpErrorResponse) => this.fail(error);
     if (removing) {
@@ -230,6 +294,7 @@ export class App implements OnInit {
         next: (books) => {
           this.books = books;
           this.prepareEdits(books);
+          this.refreshView();
         },
         error: (error: HttpErrorResponse) => this.fail(error),
       });
@@ -240,15 +305,47 @@ export class App implements OnInit {
 
   onImagesSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedImages = Array.from(input.files ?? []);
+    const files = Array.from(input.files ?? []);
+    this.selectedImages = [...this.selectedImages, ...files];
+    this.selectedImagePreviews.push(...files.map((file) => URL.createObjectURL(file)));
+    input.value = '';
+  }
+
+  removeSelectedImage(index: number): void {
+    URL.revokeObjectURL(this.selectedImagePreviews[index]);
+    this.selectedImages.splice(index, 1);
+    this.selectedImagePreviews.splice(index, 1);
   }
 
   onEditImagesSelected(bookId: number, event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.editImages[bookId] = Array.from(input.files ?? []);
+    const files = Array.from(input.files ?? []);
+    this.editImages[bookId] = [...(this.editImages[bookId] ?? []), ...files];
+    this.editImagePreviews[bookId] = [
+      ...(this.editImagePreviews[bookId] ?? []),
+      ...files.map((file) => URL.createObjectURL(file)),
+    ];
+    input.value = '';
+  }
+
+  removeEditImage(bookId: number, index: number): void {
+    URL.revokeObjectURL(this.editImagePreviews[bookId][index]);
+    this.editImages[bookId].splice(index, 1);
+    this.editImagePreviews[bookId].splice(index, 1);
+  }
+
+  toggleExistingImageRemoval(bookId: number, imageId: number): void {
+    const removals = this.imagesToRemove[bookId] ?? [];
+    this.imagesToRemove[bookId] = removals.includes(imageId)
+      ? removals.filter((id) => id !== imageId)
+      : [...removals, imageId];
   }
 
   createBook(): void {
+    if (this.selectedImages.length < 3) {
+      this.message = 'Adicione pelo menos 3 imagens. Você pode selecioná-las uma por vez.';
+      return;
+    }
     const form = new FormData();
     form.set('nome', this.bookDraft.nome);
     form.set('descricao', this.bookDraft.descricao);
@@ -257,9 +354,12 @@ export class App implements OnInit {
     this.api.createBook(form).subscribe({
       next: () => {
         this.bookDraft = { nome: '', descricao: '', disponivel: true };
+        this.selectedImagePreviews.forEach((url) => URL.revokeObjectURL(url));
         this.selectedImages = [];
+        this.selectedImagePreviews = [];
         this.message = 'Livro publicado com sucesso.';
         this.openWorkspace();
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -272,17 +372,28 @@ export class App implements OnInit {
     form.set('descricao', draft.descricao);
     form.set('disponivel', String(draft.disponivel));
     this.editImages[book.id_livro]?.forEach((file) => form.append('imagens', file, file.name));
+    (this.imagesToRemove[book.id_livro] ?? []).forEach((id) =>
+      form.append('remover_imagem_ids', String(id)),
+    );
     const request = this.isBackoffice
       ? this.api.updateAnyBook(book.id_livro, form)
       : this.api.updateWriterBook(book.id_livro, form);
     request.subscribe({
       next: () => {
-        delete this.editImages[book.id_livro];
+        this.clearEditImageChanges(book.id_livro);
         this.message = 'Alterações salvas.';
         this.openWorkspace();
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
+  }
+
+  private clearEditImageChanges(bookId: number): void {
+    (this.editImagePreviews[bookId] ?? []).forEach((url) => URL.revokeObjectURL(url));
+    delete this.editImagePreviews[bookId];
+    delete this.editImages[bookId];
+    delete this.imagesToRemove[bookId];
   }
 
   toggleVisibility(book: Book): void {
@@ -290,6 +401,7 @@ export class App implements OnInit {
       next: () => {
         this.message = book.disponivel ? 'Livro ocultado do catálogo.' : 'Livro disponível no catálogo.';
         this.openWorkspace();
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -301,6 +413,7 @@ export class App implements OnInit {
         this.writerCreateDraft = { nome: '', email: '', login: '', senha: '' };
         this.message = 'Escritor cadastrado.';
         this.refreshBackoffice();
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
@@ -311,21 +424,29 @@ export class App implements OnInit {
       next: (books) => {
         this.books = books;
         this.prepareEdits(books);
+        this.refreshView();
       },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
     this.api.writers().subscribe({
-      next: (writers) => (this.writers = writers),
+      next: (writers) => {
+        this.writers = writers;
+        this.refreshView();
+      },
       error: (error: HttpErrorResponse) => this.fail(error),
     });
   }
 
   private loadFavoriteIds(): void {
     this.api.favorites().subscribe({
-      next: (books) => (this.favoriteIds = new Set(books.map((book) => book.id_livro))),
+      next: (books) => {
+        this.favoriteIds = new Set(books.map((book) => book.id_livro));
+        this.refreshView();
+      },
       error: () => {
         this.api.logout();
         this.user = null;
+        this.refreshView();
       },
     });
   }
@@ -349,5 +470,10 @@ export class App implements OnInit {
       this.message = 'Não foi possível concluir a operação. Confira se a API está em execução.';
     }
     this.isLoading = false;
+    this.refreshView();
+  }
+
+  private refreshView(): void {
+    this.changeDetector.markForCheck();
   }
 }
