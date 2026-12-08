@@ -33,3 +33,18 @@ backend/   API FastAPI e persistência SQLite
 frontend/  Aplicação Angular
 ```
 
+## Executar a API
+
+Requer Python 3.10 ou superior.
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --reload
+```
+
+Com a API em execução, a documentação interativa fica em `http://localhost:8000/docs`. O banco SQLite e suas tabelas são inicializados automaticamente na primeira inicialização.
+
