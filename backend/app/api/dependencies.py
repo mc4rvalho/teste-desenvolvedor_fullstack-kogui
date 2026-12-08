@@ -33,6 +33,21 @@ def get_current_user(
     return user
 
 
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> Usuario | None:
+    if credentials is None:
+        return None
+    subject = decode_access_token(credentials.credentials)
+    if subject is None or not subject.isdigit():
+        raise HTTPException(status_code=401, detail="Token inválido.")
+    user = db.get(Usuario, int(subject))
+    if user is None or not user.ativo:
+        raise HTTPException(status_code=401, detail="Token inválido.")
+    return user
+
+
 def require_profiles(*profiles: PerfilUsuario) -> Callable:
     def check_profile(user: Usuario = Depends(get_current_user)) -> Usuario:
         if user.perfil not in profiles:

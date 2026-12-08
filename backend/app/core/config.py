@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     backoffice_email: str = "backoffice@example.com"
     backoffice_login: str = "admin"
     backoffice_password: str = "change-me-before-deploying"
+    media_directory: str = "media"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
