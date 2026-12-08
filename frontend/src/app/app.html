@@ -1,5 +1,5 @@
 <header class="topbar">
-  <a class="brand" href="#top" aria-label="Kogui Livros, início">
+  <a class="brand" href="#top" aria-label="Kogui Livros, início" (click)="goHome()">
     <span class="brand-mark" aria-hidden="true">K</span>
     <span class="brand-name">kogui<span>livros</span></span>
   </a>
@@ -23,7 +23,7 @@
   </div>
 </header>
 
-<main id="top">
+<main id="top" tabindex="-1">
   @if (view === 'catalog') {
     <section class="hero">
       <div class="hero-copy">
@@ -71,8 +71,8 @@
           }
         </div>
         <div class="search-kind" aria-label="Tipo de sugestão">
-          <button [class.selected]="suggestionKind === 'title'" (click)="toggleSuggestionKind('title')">Título</button>
-          <button [class.selected]="suggestionKind === 'author'" (click)="toggleSuggestionKind('author')">Autor</button>
+          <button [class.selected]="suggestionKind === 'title'" [attr.aria-pressed]="suggestionKind === 'title'" (click)="toggleSuggestionKind('title')">Título</button>
+          <button [class.selected]="suggestionKind === 'author'" [attr.aria-pressed]="suggestionKind === 'author'" (click)="toggleSuggestionKind('author')">Autor</button>
         </div>
         <button class="button button-primary search-submit" (click)="searchCatalog()">Buscar <span aria-hidden="true">→</span></button>
       </div>
@@ -214,15 +214,15 @@
 </main>
 
 <footer class="site-footer">
-  <div class="footer-brand"><span class="brand-mark" aria-hidden="true">K</span><span class="brand-name">kogui<span>livros</span></span></div>
+  <a class="footer-brand" href="#top" aria-label="Kogui Livros, início" (click)="goHome()"><span class="brand-mark" aria-hidden="true">K</span><span class="brand-name">kogui<span>livros</span></span></a>
   <p>Histórias independentes. Novos mundos.</p>
   <div class="footer-capivara"><img src="/capivara-boa-sorte.svg" alt="Uma capivara desejando boa sorte" /><span>Um capítulo de cada vez. <strong>Boa sorte!</strong></span></div>
   <small>© 2026 Kogui Livros · Um projeto de publicação independente</small>
 </footer>
 
 @if (authOpen) {
-  <div class="modal-backdrop" (click)="closeAuth()" (keydown.escape)="closeAuth()">
-    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" (click)="$event.stopPropagation()">
+  <div class="modal-backdrop" (click)="closeAuth()">
+    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1" (keydown)="onDialogKeydown($event, 'auth')" (click)="$event.stopPropagation()">
       <button class="modal-close" aria-label="Fechar" (click)="closeAuth()">×</button>
       <span class="eyebrow eyebrow-dark">SUA PRÓXIMA HISTÓRIA</span>
       @if (authMode === 'login') {
@@ -250,8 +250,8 @@
 }
 
 @if (selectedBook) {
-  <div class="modal-backdrop" (click)="closeBookDetails()" (keydown.escape)="closeBookDetails()">
-    <section class="auth-modal book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="book-detail-title" (click)="$event.stopPropagation()">
+  <div class="modal-backdrop" (click)="closeBookDetails()">
+    <section class="auth-modal book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="book-detail-title" tabindex="-1" (keydown)="onDialogKeydown($event, 'book')" (click)="$event.stopPropagation()">
       <button class="modal-close" aria-label="Fechar detalhes" (click)="closeBookDetails()">×</button>
       <div class="book-detail-layout">
         <div class="book-detail-gallery">

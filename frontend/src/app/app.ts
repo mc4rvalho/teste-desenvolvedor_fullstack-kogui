@@ -44,6 +44,7 @@ export class App implements OnInit, OnDestroy {
   writers: User[] = [];
   editDrafts: Record<number, { nome: string; descricao: string; disponivel: boolean }> = {};
   private searchTimer?: ReturnType<typeof setTimeout>;
+  private focusReturnTarget: HTMLElement | null = null;
 
   constructor(private readonly api: ApiService, private readonly changeDetector: ChangeDetectorRef) {}
 
@@ -166,12 +167,20 @@ export class App implements OnInit, OnDestroy {
   }
 
   openBookDetails(book: Book): void {
+    this.rememberFocus();
     this.selectedBook = book;
     this.selectedBookImageIndex = 0;
+    setTimeout(() => document.querySelector<HTMLElement>('.book-detail-modal .modal-close')?.focus());
   }
 
   closeBookDetails(): void {
     this.selectedBook = null;
+    this.restoreFocus();
+  }
+
+  goHome(): void {
+    this.view = 'catalog';
+    this.clearSearch();
   }
 
   changeDetailImage(step: number): void {
@@ -193,26 +202,78 @@ export class App implements OnInit, OnDestroy {
   }
 
   openLogin(): void {
+    this.rememberFocus();
     this.authMode = 'login';
     this.authOpen = true;
     this.message = '';
+    setTimeout(() => document.querySelector<HTMLElement>('.auth-modal input')?.focus());
   }
 
   openRegistration(): void {
+    this.rememberFocus();
     this.authMode = 'register';
     this.authOpen = true;
     this.message = '';
+    setTimeout(() => document.querySelector<HTMLElement>('.auth-modal input')?.focus());
   }
 
   closeAuth(): void {
     this.authOpen = false;
+    this.restoreFocus();
+  }
+
+  onDialogKeydown(event: KeyboardEvent, dialog: 'auth' | 'book'): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (dialog === 'auth') this.closeAuth();
+      else this.closeBookDetails();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const container = event.currentTarget as HTMLElement;
+    const focusable = Array.from(
+      container.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((element) => element.offsetParent !== null);
+    if (!focusable.length) {
+      event.preventDefault();
+      container.focus();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  private rememberFocus(): void {
+    this.focusReturnTarget = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  }
+
+  private restoreFocus(): void {
+    const target = this.focusReturnTarget;
+    this.focusReturnTarget = null;
+    setTimeout(() => {
+      if (target?.isConnected) target.focus();
+      else document.querySelector<HTMLElement>('main')?.focus();
+    });
   }
 
   login(): void {
     this.api.login(this.loginDraft.identificador, this.loginDraft.senha).subscribe({
       next: (result) => {
         this.user = result.usuario;
-        this.authOpen = false;
+        this.closeAuth();
         this.loginDraft.senha = '';
         this.message = `Bem-vindo(a), ${result.usuario.nome}!`;
         if (this.isReader) this.loadFavoriteIds();
