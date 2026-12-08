@@ -263,7 +263,7 @@ def build_document():
             [
                 ("Visitante", "Acessar o portal sem login.", "Listar, filtrar e pesquisar livros disponíveis; usar autocomplete."),
                 ("Leitor", "Criar conta no portal.", "Tudo do visitante; favoritar, desfavoritar e consultar a própria estante."),
-                ("Escritor", "Usar conta demo ou ser cadastrado pelo BackOffice.", "Listar livros próprios; publicar, editar e controlar visibilidade. Imagens podem ser adicionadas em etapas ou removidas mantendo o mínimo de três."),
+                ("Escritor", "Usar conta demo ou ser cadastrado pelo BackOffice.", "Explorar o catálogo público e abrir livros disponíveis de outros autores; no painel, listar, publicar, editar e controlar visibilidade apenas das próprias obras. Imagens podem ser adicionadas em etapas ou removidas mantendo o mínimo de três."),
                 ("BackOffice", "Conta administrativa criada pelo seed inicial.", "Cadastrar escritores; listar e editar todas as publicações."),
             ],
             [24 * mm, 48 * mm, 88 * mm],
@@ -349,7 +349,9 @@ def build_document():
         p(
             "Modo simples: API FastAPI com SQLite local e Angular via npm. Modo diferencial: "
             "<font name='Courier'>docker compose --env-file backend/.env up --build -d</font> inicia a API "
-            "com PostgreSQL persistente e volume para imagens. Para parar sem remover dados: "
+            "com PostgreSQL persistente e volume para imagens. Nesta máquina, a imagem da API foi construída, "
+            "o PostgreSQL ficou healthy e os endpoints de catálogo, Escritor e BackOffice responderam. "
+            "Para parar sem remover dados: "
             "<font name='Courier'>docker compose --env-file backend/.env down</font>."
         ),
         p("Limites e riscos conhecidos", "Subsection"),

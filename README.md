@@ -36,7 +36,7 @@ O usuário BackOffice inicial é criado uma vez, na primeira inicialização do 
 
 - **Visitante:** consulta o catálogo de livros disponíveis, filtra por título ou autor e recebe sugestões de autocomplete.
 - **Leitor:** cria a própria conta e pode adicionar ou remover favoritos.
-- **Escritor:** cadastrado pelo BackOffice; publica e altera apenas os próprios livros.
+- **Escritor:** cadastrado pelo BackOffice; pode explorar o catálogo público como visitante e abrir livros disponíveis de outros autores, mas a área de gestão lista e permite alterar apenas os próprios livros.
 - **BackOffice:** conta inicial criada no primeiro início da API; cadastra escritores e administra qualquer publicação.
 
 A API valida os dados e o perfil em cada operação. Os arquivos enviados são aceitos nos formatos JPEG, PNG e WEBP, limitados a 5 MB cada; um livro novo precisa de pelo menos três imagens. Na edição, o escritor/BackOffice pode adicionar imagens em seleções separadas ou marcar imagens existentes para remoção, desde que o livro continue com pelo menos três no total. A API serve as imagens pela rota `/media`.
@@ -155,7 +155,7 @@ docker compose --env-file backend/.env ps
 
 A API fica em `http://localhost:8000` e o Swagger em `/docs`. Para parar os contêineres preservando volumes e dados, rode `docker compose --env-file backend/.env down` (não acrescente `-v`). Para apenas suspender, use `docker compose --env-file backend/.env stop`; para retomar, `docker compose --env-file backend/.env start`.
 
-O Docker Desktop e o backend WSL 2 precisam estar iniciados no Windows. Se aparecer erro `Wsl/ E_ACCESSDENIED` ou “failed to connect to the Docker API”, abra o Docker Desktop e confirme em **Settings → General** que **Use the WSL 2 based engine** está habilitado; depois rode `wsl --update` e reinicie o Docker Desktop. Esta sessão conseguiu validar a configuração Compose, mas o engine local bloqueou a inicialização dos contêineres por acesso ao WSL.
+O Docker Desktop e o backend WSL 2 precisam estar iniciados no Windows. Se aparecer erro `Wsl/ E_ACCESSDENIED` ou “failed to connect to the Docker API”, abra o Docker Desktop e confirme em **Settings → General** que **Use the WSL 2 based engine** está habilitado; depois rode `wsl --update` e reinicie o Docker Desktop. Nesta máquina, a API e o PostgreSQL foram iniciados com Compose; a API respondeu no health check e os livros do seed foram consultados pelos perfis Escritor e BackOffice. O PostgreSQL mantém dados no volume `postgres_data`; `down` preserva esse volume.
 
 ### Build para Vercel / Render
 

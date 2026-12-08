@@ -8,7 +8,7 @@ Revisão do PDF fornecido, comparando cada requisito ao código atual. “Atendi
 | --- | --- | --- |
 | Visitante: catálogo de disponíveis, busca por título/autor e autocomplete | Atendido | API pública, paginação e catálogo Angular. |
 | Leitor: autocadastro, catálogo e favoritos | Atendido | Senha com hash, favoritos por usuário e tela dedicada. |
-| Escritor: cadastro pelo BackOffice, lista apenas próprios (inclusive ocultos), cria/edita/oculta os seus | Atendido | Endpoints protegidos por perfil e proprietário. |
+| Escritor: cadastro pelo BackOffice, lista apenas próprios (inclusive ocultos), cria/edita/oculta os seus | Atendido | Pode navegar pelo catálogo público e abrir livros disponíveis de outros autores; o painel de gestão lista apenas suas obras. Endpoints protegidos por perfil e proprietário. |
 | BackOffice inicial, cadastro de escritores e edição de qualquer publicação | Atendido | Seed usa credenciais de ambiente; rotas administrativas protegidas. |
 | RF01: nome, descrição, no mínimo 3 imagens, disponibilidade e autoria | Atendido | Validação no backend, upload com limite e autor vindo da sessão. |
 | RF02: catálogo disponível, filtros, autocomplete e paginação | Atendido | `q`, `author`, paginação e sugestões por título/autor. |
@@ -35,8 +35,8 @@ Revisão do PDF fornecido, comparando cada requisito ao código atual. “Atendi
 
 | Requisito | Estado | Implementação / evidência |
 | --- | --- | --- |
-| D1: API Dockerizada | Implementado; execução bloqueada nesta sessão | `backend/Dockerfile` e serviço API no Compose; a configuração YAML valida. O Docker engine não iniciou porque o Windows negou acesso ao WSL. |
-| D2: PostgreSQL no Docker | Implementado; execução bloqueada nesta sessão | PostgreSQL 17, healthcheck, volume de dados e API configurada pelo Compose; modo local SQLite foi executado. Sem o engine ativo, o container Postgres não pôde ser testado. |
+| D1: API Dockerizada | Atendido | `backend/Dockerfile` e serviço API no Compose; imagem construída e API iniciada localmente. |
+| D2: PostgreSQL no Docker | Atendido | PostgreSQL 17 healthy, volume persistente, API conectada e smoke test de catálogo e painéis concluído. |
 | D3: documentação PDF conforme referência ISO | Atendido como documentação inspirada | PDF da API/portal com contexto, controles e evidências. Organização inspirada pela ISO/IEC/IEEE 15026-4:2021; não é declaração/certificação normativa. |
 | Testes automatizados | Atendido | Testes pytest de API e teste de unidade Angular; comandos no README. |
 | Seed para demonstração | Atendido | Seed idempotente em Python com BackOffice, escritor e catálogo de exemplo. `seed.ts` não é necessário neste backend. |
@@ -53,7 +53,7 @@ Revisão do PDF fornecido, comparando cada requisito ao código atual. “Atendi
 - **Frontend:** responsivo, busca/autocomplete, estados de conta e build Angular.
 - **API:** rotas REST e documentação Swagger/OpenAPI.
 - **Documentação/entrega:** README, roteiro manual, auditoria, PDF e histórico de commits.
-- **Diferenciais:** Docker/PostgreSQL configurados, documentação PDF gerada, seed e testes. A execução dos contêineres depende de habilitar o Docker Desktop/WSL nesta máquina.
+- **Diferenciais:** Docker/PostgreSQL executados localmente, documentação PDF gerada, seed e testes.
 
 ## Orientações gerais
 
