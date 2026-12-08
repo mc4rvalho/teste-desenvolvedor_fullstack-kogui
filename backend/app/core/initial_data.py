@@ -55,8 +55,8 @@ def seed_initial_data(db: Session) -> None:
         db.add(
             Usuario(
                 nome=settings.backoffice_name,
-                email=settings.backoffice_email,
-                login=settings.backoffice_login,
+                email=settings.backoffice_email.lower(),
+                login=settings.backoffice_login.lower(),
                 senha_hash=hash_password(settings.backoffice_password),
                 perfil=PerfilUsuario.BACKOFFICE,
             )

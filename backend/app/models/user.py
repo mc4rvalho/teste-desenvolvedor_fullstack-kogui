@@ -6,6 +6,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
+EMAIL_TYPE = String(255, collation="NOCASE").with_variant(String(255), "postgresql")
+LOGIN_TYPE = String(80, collation="NOCASE").with_variant(String(80), "postgresql")
+
 
 class PerfilUsuario(str, Enum):
     LEITOR = "LEITOR"
@@ -19,10 +22,10 @@ class Usuario(Base):
     id_usuario: Mapped[int] = mapped_column("IDUsuario", primary_key=True, index=True)
     nome: Mapped[str] = mapped_column("Nome", String(120), nullable=False)
     email: Mapped[str] = mapped_column(
-        "Email", String(255, collation="NOCASE"), unique=True, index=True, nullable=False
+        "Email", EMAIL_TYPE, unique=True, index=True, nullable=False
     )
     login: Mapped[str] = mapped_column(
-        "Login", String(80, collation="NOCASE"), unique=True, index=True, nullable=False
+        "Login", LOGIN_TYPE, unique=True, index=True, nullable=False
     )
     senha_hash: Mapped[str] = mapped_column("SenhaHash", String(255), nullable=False)
     perfil: Mapped[PerfilUsuario] = mapped_column(

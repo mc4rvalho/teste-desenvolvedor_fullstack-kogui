@@ -14,16 +14,18 @@ router = APIRouter(prefix="/api/auth", tags=["Autenticação"])
 
 @router.post("/register", response_model=UserPublic, status_code=status.HTTP_201_CREATED)
 def register_reader(payload: ReaderRegistration, db: Session = Depends(get_db)) -> Usuario:
+    email = str(payload.email).lower()
+    login = payload.login.lower()
     duplicate = db.scalar(
-        select(Usuario).where(or_(Usuario.email == payload.email, Usuario.login == payload.login))
+        select(Usuario).where(or_(Usuario.email == email, Usuario.login == login))
     )
     if duplicate:
         raise HTTPException(status_code=409, detail="E-mail ou login já cadastrado.")
 
     user = Usuario(
         nome=payload.nome.strip(),
-        email=str(payload.email).lower(),
-        login=payload.login,
+        email=email,
+        login=login,
         senha_hash=hash_password(payload.senha),
         perfil=PerfilUsuario.LEITOR,
     )
@@ -42,7 +44,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse
     identifier = payload.identificador.strip()
     user = db.scalar(
         select(Usuario).where(
-            or_(Usuario.login == identifier, Usuario.email == identifier.lower())
+            or_(Usuario.login == identifier.lower(), Usuario.email == identifier.lower())
         )
     )
     if user is None or not user.ativo or not verify_password(payload.senha, user.senha_hash):

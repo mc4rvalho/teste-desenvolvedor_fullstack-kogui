@@ -26,8 +26,9 @@ def create_writer(
     db: Session = Depends(get_db),
 ) -> Usuario:
     email = str(payload.email).lower()
+    login = payload.login.lower()
     duplicate = db.scalar(
-        select(Usuario).where(or_(Usuario.email == email, Usuario.login == payload.login))
+        select(Usuario).where(or_(Usuario.email == email, Usuario.login == login))
     )
     if duplicate:
         raise HTTPException(status_code=409, detail="E-mail ou login já cadastrado.")
@@ -35,7 +36,7 @@ def create_writer(
     writer = Usuario(
         nome=payload.nome.strip(),
         email=email,
-        login=payload.login,
+        login=login,
         senha_hash=hash_password(payload.senha),
         perfil=PerfilUsuario.ESCRITOR,
     )

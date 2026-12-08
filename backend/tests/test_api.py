@@ -62,6 +62,11 @@ def test_reader_registration_login_and_current_user(client):
 
     duplicate = client.post("/api/auth/register", json=payload)
     assert duplicate.status_code == 409
+    case_variant = client.post(
+        "/api/auth/register",
+        json={**payload, "email": "READER@example.com", "login": "READER"},
+    )
+    assert case_variant.status_code == 409
 
     token = login(client, "reader@example.com", payload["senha"])
     current = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"})
