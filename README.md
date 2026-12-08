@@ -118,3 +118,48 @@ npm.cmd test -- --watch=false
 npm.cmd run build
 ```
 
+## Teste manual por perfil
+
+Consulte [docs/TESTE_MANUAL.md](docs/TESTE_MANUAL.md) para o roteiro completo. O seed cria três livros e um escritor de demonstração na primeira inicialização, sem duplicar os registros em reinicializações. Credenciais são lidas do `backend/.env` e nunca ficam no repositório:
+
+- BackOffice: usuário definido em `BACKOFFICE_LOGIN` (padrão `admin`) e senha de `BACKOFFICE_PASSWORD`.
+- Escritor demonstrativo: usuário `demo_writer` e senha de `DEMO_WRITER_PASSWORD`.
+- Leitor: crie pela opção **Criar conta** na interface.
+- Visitante: use o catálogo sem login.
+
+O seed fica em `backend/app/core/initial_data.py`, escrito em Python; o requisito de dados de demonstração não pede `seed.ts`. A inicialização cria as tabelas com SQLAlchemy `create_all` e inclui contas/livros demo.
+
+## Diferenciais opcionais
+
+- **D1 — Docker:** `backend/Dockerfile` e `compose.yaml`.
+- **D2 — PostgreSQL:** Compose sobe PostgreSQL 17, API e volumes persistentes; a execução simples segue usando SQLite.
+- **D3 — PDF:** [documentação técnica da API e do portal](docs/Plataforma_Publicacao_de_Livros.pdf), gerada pelo script `docs/generate_docs.py`. A estrutura reúne contexto, afirmações e evidências inspiradas pela ISO/IEC/IEEE 15026-4:2021; não declara certificação.
+- **Testes e dados demo:** suíte de API, teste Angular e seed repetível.
+- **Variáveis de ambiente:** segredos backend em `backend/.env` ignorado pelo Git; `.env.example` contém apenas valores ilustrativos. Configure `API_URL` no build Angular e `CORS_ORIGINS` no serviço da API para o domínio publicado.
+
+Para gerar novamente o PDF e instalar as dependências de verificação, a partir de `backend/`:
+
+```powershell
+& .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+& .\.venv\Scripts\python.exe ..\docs\generate_docs.py
+```
+
+### Executar API + PostgreSQL em Docker
+
+Configure as variáveis reais em `backend/.env` (incluindo `POSTGRES_PASSWORD`, `JWT_SECRET_KEY`, `BACKOFFICE_PASSWORD` e `DEMO_WRITER_PASSWORD`), depois rode na raiz do repositório:
+
+```powershell
+docker compose --env-file backend/.env up --build -d
+docker compose --env-file backend/.env ps
+```
+
+A API fica em `http://localhost:8000` e o Swagger em `/docs`. Para parar os contêineres preservando volumes e dados, rode `docker compose --env-file backend/.env down` (não acrescente `-v`). Para apenas suspender, use `docker compose --env-file backend/.env stop`; para retomar, `docker compose --env-file backend/.env start`.
+
+O Docker Desktop e o backend WSL 2 precisam estar iniciados no Windows. Se aparecer erro `Wsl/ E_ACCESSDENIED` ou “failed to connect to the Docker API”, abra o Docker Desktop e confirme em **Settings → General** que **Use the WSL 2 based engine** está habilitado; depois rode `wsl --update` e reinicie o Docker Desktop. Esta sessão conseguiu validar a configuração Compose, mas o engine local bloqueou a inicialização dos contêineres por acesso ao WSL.
+
+### Build para Vercel / Render
+
+Na Vercel, defina `API_URL` como a URL pública do backend Render, sem `/api` no final; por exemplo `https://sua-api.onrender.com`. O script `frontend/scripts/set-api-url.mjs` injeta a variável durante `npm run build`. No Render, defina `CORS_ORIGINS` com a origem exata do site Vercel (por exemplo `https://seu-portal.vercel.app`) e mantenha `JWT_SECRET_KEY` e credenciais como variáveis secretas do serviço. O SQLite local não é indicado para persistência de produção; use o Postgres configurado para o deploy.
+
+O estado de conformidade ponto a ponto com o PDF está em [docs/CONFORMIDADE.md](docs/CONFORMIDADE.md).
+
