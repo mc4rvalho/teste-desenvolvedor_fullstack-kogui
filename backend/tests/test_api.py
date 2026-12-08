@@ -160,6 +160,10 @@ def test_protected_routes_require_authentication(client):
 
 
 def test_catalog_search_autocomplete_and_pagination(client):
+    empty_suggestions = client.get("/api/books/autocomplete", params={"q": ""})
+    assert empty_suggestions.status_code == 200
+    assert empty_suggestions.json() == {"titulos": [], "autores": []}
+
     title_suggestions = client.get("/api/books/autocomplete", params={"q": "mapa"})
     assert title_suggestions.status_code == 200
     assert "O mapa das pequenas coisas" in title_suggestions.json()["titulos"]
@@ -171,6 +175,45 @@ def test_catalog_search_autocomplete_and_pagination(client):
     second_page = client.get("/api/books", params={"page": 2, "page_size": 1}).json()
     assert len(first_page) == len(second_page) == 1
     assert first_page[0]["id_livro"] != second_page[0]["id_livro"]
+
+
+def test_book_images_can_be_added_individually_and_removed_safely(client):
+    admin_headers = {
+        "Authorization": f"Bearer {login(client, 'admin', 'admin-password-123')}"
+    }
+    writer = register_writer(client, admin_headers, "image-writer")
+    writer_headers = {
+        "Authorization": f"Bearer {login(client, writer['login'], 'writer-password-123')}"
+    }
+    book = publish_book(client, writer_headers, "Livro com galeria editável")
+
+    one_image = ("imagem-extra.png", PNG_BYTES, "image/png")
+    appended = client.put(
+        f"/api/writer/books/{book['id_livro']}",
+        headers=writer_headers,
+        files=[("imagens", one_image)],
+    )
+    assert appended.status_code == 200, appended.text
+    assert len(appended.json()["imagens"]) == 4
+
+    removed_id = appended.json()["imagens"][0]["id_imagem_livro"]
+    removed = client.put(
+        f"/api/backoffice/books/{book['id_livro']}",
+        headers=admin_headers,
+        data={"remover_imagem_ids": str(removed_id)},
+    )
+    assert removed.status_code == 200, removed.text
+    assert len(removed.json()["imagens"]) == 3
+
+    would_break_minimum = client.put(
+        f"/api/writer/books/{book['id_livro']}",
+        headers=writer_headers,
+        data={"remover_imagem_ids": str(removed.json()["imagens"][0]["id_imagem_livro"])},
+    )
+    assert would_break_minimum.status_code == 422
+    writer_books = client.get("/api/writer/books", headers=writer_headers).json()
+    persisted = next(item for item in writer_books if item["id_livro"] == book["id_livro"])
+    assert len(persisted["imagens"]) == 3
 
 
 def test_demo_seed_is_idempotent(client):

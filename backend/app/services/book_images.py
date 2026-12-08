@@ -20,11 +20,13 @@ def media_path() -> Path:
     return path
 
 
-async def save_book_images(files: list[UploadFile]) -> list[str]:
-    if len(files) < MINIMUM_BOOK_IMAGES:
+async def save_book_images(
+    files: list[UploadFile], *, minimum: int = MINIMUM_BOOK_IMAGES
+) -> list[str]:
+    if len(files) < minimum:
         raise HTTPException(
             status_code=422,
-            detail="Cada livro deve possuir pelo menos 3 imagens.",
+            detail=f"Envie pelo menos {minimum} imagem(ns).",
         )
 
     saved_paths: list[Path] = []
@@ -57,6 +59,7 @@ async def save_book_images(files: list[UploadFile]) -> list[str]:
 def remove_book_images(paths: list[str]) -> None:
     root = media_path().resolve()
     for public_path in paths:
-        candidate = (root / Path(public_path).name).resolve()
-        if candidate.parent == root:
+        relative_path = public_path.removeprefix("/media/")
+        candidate = (root / relative_path).resolve()
+        if candidate != root and root in candidate.parents:
             candidate.unlink(missing_ok=True)

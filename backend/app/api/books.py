@@ -17,8 +17,10 @@ def _with_book_details(statement):
 
 @router.get("/autocomplete", response_model=AutocompletePublic)
 def autocomplete(
-    q: str = Query(min_length=1, max_length=120), db: Session = Depends(get_db)
+    q: str = Query(default="", max_length=120), db: Session = Depends(get_db)
 ) -> AutocompletePublic:
+    if not q.strip():
+        return AutocompletePublic(titulos=[], autores=[])
     search = f"%{q.strip()}%"
     titles = db.scalars(
         select(Livro.nome)

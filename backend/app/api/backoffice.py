@@ -88,6 +88,7 @@ async def edit_any_book(
     descricao: str | None = Form(default=None),
     disponivel: bool | None = Form(default=None),
     imagens: list[UploadFile] | None = File(default=None),
+    remover_imagem_ids: list[int] | None = Form(default=None),
     _admin: Usuario = Depends(require_profiles(PerfilUsuario.BACKOFFICE)),
     db: Session = Depends(get_db),
 ) -> Livro:
@@ -99,5 +100,6 @@ async def edit_any_book(
     if book is None:
         raise HTTPException(status_code=404, detail="Livro não encontrado.")
     return await update_book(
-        book, db, nome=nome, descricao=descricao, disponivel=disponivel, imagens=imagens
+        book, db, nome=nome, descricao=descricao, disponivel=disponivel,
+        imagens=imagens, remover_imagem_ids=remover_imagem_ids,
     )

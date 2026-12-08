@@ -71,6 +71,7 @@ async def update_book(
     descricao: str | None,
     disponivel: bool | None,
     imagens: list[UploadFile] | None,
+    remover_imagem_ids: list[int] | None = None,
 ) -> Livro:
     if nome is not None:
         if not nome.strip():
@@ -83,20 +84,31 @@ async def update_book(
     if disponivel is not None:
         book.disponivel = disponivel
 
-    old_paths: list[str] = []
-    new_paths: list[str] = []
-    if imagens:
-        if len(imagens) < 3:
-            raise HTTPException(status_code=422, detail="Envie pelo menos 3 imagens.")
-        new_paths = await save_book_images(imagens)
-        old_paths = [image.caminho for image in book.imagens]
-        book.imagens.clear()
-        book.imagens.extend(
-            ImagemLivro(caminho=path, ordem=index)
-            for index, path in enumerate(new_paths, start=1)
+    images_to_remove = set(remover_imagem_ids or [])
+    existing_images = list(book.imagens)
+    existing_ids = {image.id_imagem_livro for image in existing_images}
+    if not images_to_remove.issubset(existing_ids):
+        raise HTTPException(status_code=422, detail="Uma ou mais imagens não pertencem a este livro.")
+
+    retained_images = [
+        image for image in existing_images if image.id_imagem_livro not in images_to_remove
+    ]
+    incoming_images = [image for image in (imagens or []) if image.filename]
+    if len(retained_images) + len(incoming_images) < 3:
+        raise HTTPException(
+            status_code=422,
+            detail="O livro precisa manter pelo menos 3 imagens. Adicione imagens ou desfaça remoções.",
         )
-    elif len(book.imagens) < 3:
-        raise HTTPException(status_code=422, detail="O livro precisa manter pelo menos 3 imagens.")
+
+    old_paths = [image.caminho for image in existing_images if image.id_imagem_livro in images_to_remove]
+    new_paths: list[str] = []
+    if incoming_images:
+        new_paths = await save_book_images(incoming_images, minimum=0)
+    book.imagens = retained_images + [
+        ImagemLivro(caminho=path) for path in new_paths
+    ]
+    for order, image in enumerate(book.imagens, start=1):
+        image.ordem = order
 
     try:
         db.commit()
@@ -119,6 +131,7 @@ async def edit_writer_book(
     descricao: str | None = Form(default=None),
     disponivel: bool | None = Form(default=None),
     imagens: list[UploadFile] | None = File(default=None),
+    remover_imagem_ids: list[int] | None = Form(default=None),
     user: Usuario = Depends(require_profiles(PerfilUsuario.ESCRITOR)),
     db: Session = Depends(get_db),
 ) -> Livro:
@@ -132,7 +145,8 @@ async def edit_writer_book(
     if book.id_usuario != user.id_usuario:
         raise HTTPException(status_code=403, detail="Você só pode editar seus próprios livros.")
     return await update_book(
-        book, db, nome=nome, descricao=descricao, disponivel=disponivel, imagens=imagens
+        book, db, nome=nome, descricao=descricao, disponivel=disponivel,
+        imagens=imagens, remover_imagem_ids=remover_imagem_ids,
     )
 
 
