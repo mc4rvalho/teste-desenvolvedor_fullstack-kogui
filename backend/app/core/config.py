@@ -14,6 +14,11 @@ class Settings(BaseSettings):
     backoffice_email: str = "backoffice@example.com"
     backoffice_login: str = "admin"
     backoffice_password: str = Field(min_length=12)
+    demo_writer_password: str = Field(min_length=12)
+    postgres_db: str = "kogui_books"
+    postgres_user: str = "kogui"
+    postgres_password: str = Field(min_length=12)
+    cors_origins: str = "http://localhost:4200,http://127.0.0.1:4200"
     media_directory: str = "media"
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8")

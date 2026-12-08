@@ -8,8 +8,9 @@ import {
   Book,
   User,
 } from './api.models';
+import { environment } from '../../environments/environment';
 
-const API_URL = 'http://localhost:8000/api';
+const API_URL = `${environment.apiUrl}/api`;
 const TOKEN_KEY = 'kogui_access_token';
 const USER_KEY = 'kogui_user';
 
