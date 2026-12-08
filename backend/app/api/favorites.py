@@ -23,7 +23,7 @@ def list_favorites(
     statement = (
         select(Livro)
         .join(Favorito, Favorito.id_livro == Livro.id_livro)
-        .where(Favorito.id_usuario == user.id_usuario)
+        .where(Favorito.id_usuario == user.id_usuario, Livro.disponivel.is_(True))
         .options(joinedload(Livro.autor), selectinload(Livro.imagens))
         .order_by(Favorito.criado_em.desc())
     )

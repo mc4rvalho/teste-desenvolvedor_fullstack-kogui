@@ -21,7 +21,9 @@ class Usuario(Base):
     email: Mapped[str] = mapped_column(
         "Email", String(255, collation="NOCASE"), unique=True, index=True, nullable=False
     )
-    login: Mapped[str] = mapped_column("Login", String(80), unique=True, index=True, nullable=False)
+    login: Mapped[str] = mapped_column(
+        "Login", String(80, collation="NOCASE"), unique=True, index=True, nullable=False
+    )
     senha_hash: Mapped[str] = mapped_column("SenhaHash", String(255), nullable=False)
     perfil: Mapped[PerfilUsuario] = mapped_column(
         "Perfil", SqlEnum(PerfilUsuario, name="PerfilUsuario"), nullable=False

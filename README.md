@@ -2,6 +2,8 @@
 
 Aplicação full stack para publicação e descoberta de livros, desenvolvida para o teste técnico da Kogui.
 
+**Repositório:** [github.com/mc4rvalho/teste-desenvolvedor_fullstack-kogui](https://github.com/mc4rvalho/teste-desenvolvedor_fullstack-kogui)
+
 ## Requisitos do teste
 
 - **Backend:** Python com FastAPI; regras de negócio, validações e autorização ficam na API.
@@ -17,12 +19,12 @@ Aplicação full stack para publicação e descoberta de livros, desenvolvida pa
 
 ## Plano de implementação
 
-1. Criar a aplicação FastAPI e documentar como executá-la.
-2. Configurar SQLite, modelos de dados e usuário BackOffice inicial.
-3. Implementar cadastro, login, autenticação e autorização por perfil.
-4. Implementar catálogo, imagens, favoritos e operações de escritor/BackOffice.
-5. Criar a aplicação Angular e integrar os fluxos da API.
-6. Documentar decisões, credenciais de demonstração e diferenciais concluídos.
+1. [x] Criar a aplicação FastAPI e documentar como executá-la.
+2. [x] Configurar SQLite, modelos de dados e usuário BackOffice inicial.
+3. [x] Implementar cadastro, login, autenticação e autorização por perfil.
+4. [x] Implementar catálogo, imagens, favoritos e operações de escritor/BackOffice.
+5. [x] Criar a aplicação Angular e integrar os fluxos da API.
+6. [x] Documentar decisões, credenciais de demonstração e os diferenciais previstos.
 
 O escopo obrigatório será priorizado antes dos diferenciais opcionais (Docker, PostgreSQL e documentação PDF). A interface final também incluirá a capivara desejando boa sorte, conforme o enunciado.
 
