@@ -26,6 +26,8 @@ Aplicação full stack para publicação e descoberta de livros, desenvolvida pa
 
 O escopo obrigatório será priorizado antes dos diferenciais opcionais (Docker, PostgreSQL e documentação PDF). A interface final também incluirá a capivara desejando boa sorte, conforme o enunciado.
 
+O usuário BackOffice inicial é criado na primeira inicialização usando `BACKOFFICE_NAME`, `BACKOFFICE_EMAIL`, `BACKOFFICE_LOGIN` e `BACKOFFICE_PASSWORD` do arquivo `backend/.env`. Troque a senha e a chave JWT antes de publicar uma instância acessível pela internet.
+
 ## Estrutura
 
 ```text
