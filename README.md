@@ -157,9 +157,5 @@ A API fica em `http://localhost:8000` e o Swagger em `/docs`. Para parar os cont
 
 O Docker Desktop e o backend WSL 2 precisam estar iniciados no Windows. Se aparecer erro `Wsl/ E_ACCESSDENIED` ou “failed to connect to the Docker API”, abra o Docker Desktop e confirme em **Settings → General** que **Use the WSL 2 based engine** está habilitado; depois rode `wsl --update` e reinicie o Docker Desktop. Nesta máquina, a API e o PostgreSQL foram iniciados com Compose; a API respondeu no health check e os livros do seed foram consultados pelos perfis Escritor e BackOffice. O PostgreSQL mantém dados no volume `postgres_data`; `down` preserva esse volume.
 
-### Build para Vercel / Render
-
-Na Vercel, defina `API_URL` como a URL pública do backend Render, sem `/api` no final; por exemplo `https://sua-api.onrender.com`. O script `frontend/scripts/set-api-url.mjs` injeta a variável durante `npm run build`. No Render, defina `CORS_ORIGINS` com a origem exata do site Vercel (por exemplo `https://seu-portal.vercel.app`) e mantenha `JWT_SECRET_KEY` e credenciais como variáveis secretas do serviço. O SQLite local não é indicado para persistência de produção; use o Postgres configurado para o deploy.
-
 O estado de conformidade ponto a ponto com o PDF está em [docs/CONFORMIDADE.md](docs/CONFORMIDADE.md).
 
