@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
 from app.core.database import Base, get_db
+from app.core.initial_data import seed_initial_data
 from app.core.security import hash_password
 from app.main import app
 from app.models.user import PerfilUsuario, Usuario
@@ -41,6 +42,7 @@ def client(tmp_path, monkeypatch) -> Generator[TestClient, None, None]:
             )
         )
         db.commit()
+        seed_initial_data(db)
 
     test_client = TestClient(app)
     try:

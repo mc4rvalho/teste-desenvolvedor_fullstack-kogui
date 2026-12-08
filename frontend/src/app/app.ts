@@ -16,6 +16,9 @@ type View = 'catalog' | 'favorites' | 'workspace';
 export class App implements OnInit {
   user: User | null = null;
   books: Book[] = [];
+  currentPage = 1;
+  readonly pageSize = 12;
+  hasNextPage = false;
   favoriteIds = new Set<number>();
   view: View = 'catalog';
   authMode: 'login' | 'register' = 'login';
@@ -63,9 +66,14 @@ export class App implements OnInit {
 
   loadBooks(): void {
     this.isLoading = true;
-    this.api.listBooks({ q: this.query || undefined, author: this.authorFilter || undefined }).subscribe({
+    this.api.listBooks({
+      q: this.query || undefined,
+      author: this.authorFilter || undefined,
+      page: this.currentPage,
+    }).subscribe({
       next: (books) => {
         this.books = books;
+        this.hasNextPage = books.length === this.pageSize;
         this.isLoading = false;
       },
       error: (error: HttpErrorResponse) => this.fail(error),
@@ -73,6 +81,7 @@ export class App implements OnInit {
   }
 
   onSearchInput(): void {
+    this.currentPage = 1;
     if (this.searchTimer) clearTimeout(this.searchTimer);
     if (!this.query.trim()) {
       this.suggestions = [];
@@ -88,14 +97,18 @@ export class App implements OnInit {
         error: () => (this.suggestions = []),
       });
       this.authorFilter = '';
-      this.api.listBooks({ q: this.query.trim() }).subscribe({
-        next: (books) => (this.books = books),
+      this.api.listBooks({ q: this.query.trim(), page: this.currentPage }).subscribe({
+        next: (books) => {
+          this.books = books;
+          this.hasNextPage = books.length === this.pageSize;
+        },
         error: (error: HttpErrorResponse) => this.fail(error),
       });
     }, 220);
   }
 
   chooseSuggestion(value: string): void {
+    this.currentPage = 1;
     this.suggestions = [];
     if (this.suggestionKind === 'author') {
       this.query = '';
@@ -111,6 +124,12 @@ export class App implements OnInit {
     this.suggestionKind = kind;
     this.suggestions = [];
     if (this.query.trim()) this.onSearchInput();
+  }
+
+  changeCatalogPage(page: number): void {
+    if (page < 1 || (page > this.currentPage && !this.hasNextPage)) return;
+    this.currentPage = page;
+    this.loadBooks();
   }
 
   openLogin(): void {

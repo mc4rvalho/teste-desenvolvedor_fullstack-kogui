@@ -13,14 +13,14 @@ from app.api.books import router as books_router
 from app.api.favorites import router as favorites_router
 from app.api.writer import router as writer_router
 from app.core.config import settings
-from app.core.initial_data import ensure_backoffice_user
+from app.core.initial_data import ensure_initial_data
 from app.core.database import Base, engine
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(bind=engine)
-    ensure_backoffice_user()
+    ensure_initial_data()
     yield
 
 app = FastAPI(
@@ -32,7 +32,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4200", "http://127.0.0.1:4200"],
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

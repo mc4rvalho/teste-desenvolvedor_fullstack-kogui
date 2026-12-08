@@ -106,6 +106,11 @@
             </article>
           }
         </div>
+        <nav class="pagination" aria-label="Paginação do catálogo">
+          <button class="button button-outline button-small" [disabled]="currentPage === 1" (click)="changeCatalogPage(currentPage - 1)">← Anterior</button>
+          <span>Página {{ currentPage }}</span>
+          <button class="button button-outline button-small" [disabled]="!hasNextPage" (click)="changeCatalogPage(currentPage + 1)">Próxima →</button>
+        </nav>
       } @else {
         <div class="empty-state"><span class="empty-icon">✳</span><h3>Nenhum livro por aqui ainda</h3><p>Tente outra busca ou volte em breve para novas histórias.</p></div>
       }

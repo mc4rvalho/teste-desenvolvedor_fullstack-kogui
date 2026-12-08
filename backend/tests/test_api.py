@@ -1,5 +1,9 @@
 import base64
 
+from app.core.database import get_db
+from app.core.initial_data import seed_initial_data
+from app.main import app
+
 
 PNG_BYTES = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
@@ -75,7 +79,7 @@ def test_roles_books_favorites_and_private_visibility(client):
 
     catalog = client.get("/api/books")
     assert catalog.status_code == 200
-    assert [item["id_livro"] for item in catalog.json()] == [book["id_livro"]]
+    assert book["id_livro"] in {item["id_livro"] for item in catalog.json()}
     assert client.get(f"/api/books/{book['id_livro']}").status_code == 200
 
     reader = client.post(
@@ -101,13 +105,21 @@ def test_roles_books_favorites_and_private_visibility(client):
         data={"disponivel": "false"},
     )
     assert hidden.status_code == 200
-    assert client.get("/api/books").json() == []
+    assert client.get("/api/books", params={"q": book["nome"]}).json() == []
     assert client.get(f"/api/books/{book['id_livro']}").status_code == 404
     assert client.get("/api/favorites", headers=reader_headers).json() == []
     assert client.get(f"/api/books/{book['id_livro']}", headers=writer_headers).status_code == 200
 
     removed = client.delete(f"/api/favorites/{book['id_livro']}", headers=reader_headers)
     assert removed.status_code == 204
+
+    admin_edit = client.put(
+        f"/api/backoffice/books/{book['id_livro']}",
+        headers=admin_headers,
+        data={"nome": "Revisado pelo BackOffice", "disponivel": "true"},
+    )
+    assert admin_edit.status_code == 200
+    assert admin_edit.json()["nome"] == "Revisado pelo BackOffice"
 
 
 def test_writer_cannot_edit_another_writers_book_and_image_minimum_is_enforced(client):
@@ -145,3 +157,35 @@ def test_protected_routes_require_authentication(client):
     assert client.get("/api/favorites").status_code == 401
     assert client.get("/api/writer/books").status_code == 401
     assert client.get("/api/backoffice/books").status_code == 401
+
+
+def test_catalog_search_autocomplete_and_pagination(client):
+    title_suggestions = client.get("/api/books/autocomplete", params={"q": "mapa"})
+    assert title_suggestions.status_code == 200
+    assert "O mapa das pequenas coisas" in title_suggestions.json()["titulos"]
+
+    author_suggestions = client.get("/api/books/autocomplete", params={"q": "lia"})
+    assert "Lia Martins" in author_suggestions.json()["autores"]
+
+    first_page = client.get("/api/books", params={"page": 1, "page_size": 1}).json()
+    second_page = client.get("/api/books", params={"page": 2, "page_size": 1}).json()
+    assert len(first_page) == len(second_page) == 1
+    assert first_page[0]["id_livro"] != second_page[0]["id_livro"]
+
+
+def test_demo_seed_is_idempotent(client):
+    db_dependency = app.dependency_overrides[get_db]()
+    db = next(db_dependency)
+    try:
+        seed_initial_data(db)
+        seed_initial_data(db)
+    finally:
+        try:
+            next(db_dependency)
+        except StopIteration:
+            pass
+
+    first = client.get("/api/books").json()
+    assert len(first) == 3
+    again = client.get("/api/books").json()
+    assert [book["id_livro"] for book in first] == [book["id_livro"] for book in again]

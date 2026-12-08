@@ -20,7 +20,9 @@ describe('App', () => {
   it('renders the public catalog and the capybara good-luck message', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    http.expectOne('http://localhost:8000/api/books').flush([]);
+    http.expectOne(
+      (request) => request.url === 'http://localhost:8000/api/books' && request.params.get('page') === '1',
+    ).flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.hero h1')?.textContent).toContain('Histórias que');
