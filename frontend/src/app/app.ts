@@ -46,7 +46,10 @@ export class App implements OnInit, OnDestroy {
   private searchTimer?: ReturnType<typeof setTimeout>;
   private focusReturnTarget: HTMLElement | null = null;
 
-  constructor(private readonly api: ApiService, private readonly changeDetector: ChangeDetectorRef) {}
+  constructor(
+    private readonly api: ApiService,
+    private readonly changeDetector: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.user = this.api.currentUser;
@@ -57,7 +60,9 @@ export class App implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.searchTimer) clearTimeout(this.searchTimer);
     this.selectedImagePreviews.forEach((url) => URL.revokeObjectURL(url));
-    Object.values(this.editImagePreviews).flat().forEach((url) => URL.revokeObjectURL(url));
+    Object.values(this.editImagePreviews)
+      .flat()
+      .forEach((url) => URL.revokeObjectURL(url));
   }
 
   get isReader(): boolean {
@@ -80,19 +85,21 @@ export class App implements OnInit, OnDestroy {
   loadBooks(): void {
     this.message = '';
     this.isLoading = true;
-    this.api.listBooks({
-      q: this.query.trim() || undefined,
-      author: this.authorFilter.trim() || undefined,
-      page: this.currentPage,
-    }).subscribe({
-      next: (books) => {
-        this.books = books;
-        this.hasNextPage = books.length === this.pageSize;
-        this.isLoading = false;
-        this.refreshView();
-      },
-      error: (error: HttpErrorResponse) => this.fail(error),
-    });
+    this.api
+      .listBooks({
+        q: this.query.trim() || undefined,
+        author: this.authorFilter.trim() || undefined,
+        page: this.currentPage,
+      })
+      .subscribe({
+        next: (books) => {
+          this.books = books;
+          this.hasNextPage = books.length === this.pageSize;
+          this.isLoading = false;
+          this.refreshView();
+        },
+        error: (error: HttpErrorResponse) => this.fail(error),
+      });
   }
 
   onSearchInput(): void {
@@ -117,9 +124,10 @@ export class App implements OnInit, OnDestroy {
           this.refreshView();
         },
       });
-      const filters = this.suggestionKind === 'author'
-        ? { author: term, page: this.currentPage }
-        : { q: term, page: this.currentPage };
+      const filters =
+        this.suggestionKind === 'author'
+          ? { author: term, page: this.currentPage }
+          : { q: term, page: this.currentPage };
       this.api.listBooks(filters).subscribe({
         next: (books) => {
           this.books = books;
@@ -170,7 +178,9 @@ export class App implements OnInit, OnDestroy {
     this.rememberFocus();
     this.selectedBook = book;
     this.selectedBookImageIndex = 0;
-    setTimeout(() => document.querySelector<HTMLElement>('.book-detail-modal .modal-close')?.focus());
+    setTimeout(() =>
+      document.querySelector<HTMLElement>('.book-detail-modal .modal-close')?.focus(),
+    );
   }
 
   closeBookDetails(): void {
@@ -255,9 +265,8 @@ export class App implements OnInit, OnDestroy {
   }
 
   private rememberFocus(): void {
-    this.focusReturnTarget = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
+    this.focusReturnTarget =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }
 
   private restoreFocus(): void {
@@ -460,7 +469,9 @@ export class App implements OnInit, OnDestroy {
   toggleVisibility(book: Book): void {
     this.api.setBookVisibility(book.id_livro, !book.disponivel).subscribe({
       next: () => {
-        this.message = book.disponivel ? 'Livro ocultado do catálogo.' : 'Livro disponível no catálogo.';
+        this.message = book.disponivel
+          ? 'Livro ocultado do catálogo.'
+          : 'Livro disponível no catálogo.';
         this.openWorkspace();
         this.refreshView();
       },
@@ -526,7 +537,9 @@ export class App implements OnInit, OnDestroy {
     if (typeof detail === 'string') {
       this.message = detail;
     } else if (Array.isArray(detail)) {
-      this.message = detail.map((item: { msg?: string }) => item.msg ?? 'Dado inválido').join(' · ');
+      this.message = detail
+        .map((item: { msg?: string }) => item.msg ?? 'Dado inválido')
+        .join(' · ');
     } else {
       this.message = 'Não foi possível concluir a operação. Confira se a API está em execução.';
     }

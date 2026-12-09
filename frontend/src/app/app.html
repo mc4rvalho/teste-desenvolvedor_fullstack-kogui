@@ -4,12 +4,22 @@
     <span class="brand-name">kogui<span>livros</span></span>
   </a>
   <nav class="main-nav" aria-label="Navegação principal">
-    <button class="nav-link" [class.active]="view === 'catalog'" (click)="view = 'catalog'; loadBooks()">Explorar</button>
+    <button
+      class="nav-link"
+      [class.active]="view === 'catalog'"
+      (click)="view = 'catalog'; loadBooks()"
+    >
+      Explorar
+    </button>
     @if (isReader) {
-      <button class="nav-link" [class.active]="view === 'favorites'" (click)="openFavorites()">Meus favoritos</button>
+      <button class="nav-link" [class.active]="view === 'favorites'" (click)="openFavorites()">
+        Meus favoritos
+      </button>
     }
     @if (isWriter || isBackoffice) {
-      <button class="nav-link" [class.active]="view === 'workspace'" (click)="openWorkspace()">Painel de gestão</button>
+      <button class="nav-link" [class.active]="view === 'workspace'" (click)="openWorkspace()">
+        Painel de gestão
+      </button>
     }
   </nav>
   <div class="account-actions">
@@ -18,7 +28,9 @@
       <button class="button button-outline button-small" (click)="logout()">Sair</button>
     } @else {
       <button class="button button-outline button-small" (click)="openLogin()">Entrar</button>
-      <button class="button button-primary button-small" (click)="openRegistration()">Criar conta</button>
+      <button class="button button-primary button-small" (click)="openRegistration()">
+        Criar conta
+      </button>
     }
   </div>
 </header>
@@ -29,20 +41,35 @@
       <div class="hero-copy">
         <span class="eyebrow"><span class="eyebrow-dot"></span> UM NOVO CAPÍTULO COMEÇA AQUI</span>
         <h1>Histórias que<br /><em>encontram você.</em></h1>
-        <p>Descubra novos mundos, conheça autores independentes e guarde os livros que vão ficar com você.</p>
-        <a class="button button-light" href="#catalogo">Explorar catálogo <span aria-hidden="true">↘</span></a>
+        <p>
+          Descubra novos mundos, conheça autores independentes e guarde os livros que vão ficar com
+          você.
+        </p>
+        <a class="button button-light" href="#catalogo"
+          >Explorar catálogo <span aria-hidden="true">↘</span></a
+        >
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
         <div class="book-stack">
-          <div class="book book-back"><span>O JARDIM<br />SECRETO</span></div>
-          <div class="book book-middle"><span>MARÉS<br />DE DENTRO</span></div>
-          <div class="book book-front"><span class="book-sun">✳</span><span>MAPA<br />DE AFETOS</span></div>
+          <div class="book book-back">
+            <span>O JARDIM<br />SECRETO</span>
+          </div>
+          <div class="book book-middle">
+            <span>MARÉS<br />DE DENTRO</span>
+          </div>
+          <div class="book book-front">
+            <span class="book-sun">✳</span><span>MAPA<br />DE AFETOS</span>
+          </div>
         </div>
         <span class="sparkle sparkle-one">✳</span><span class="sparkle sparkle-two">✦</span>
         <span class="hero-caption">um livro pode mudar tudo</span>
       </div>
-      <div class="hero-bottom"><span>LEIA NO SEU TEMPO</span><span>HISTÓRIAS SEM FRONTEIRAS</span><span>FEITO PARA QUEM AMA LER</span></div>
+      <div class="hero-bottom">
+        <span>LEIA NO SEU TEMPO</span><span>HISTÓRIAS SEM FRONTEIRAS</span
+        ><span>FEITO PARA QUEM AMA LER</span>
+      </div>
     </section>
 
     <section id="catalogo" class="catalog-section">
@@ -58,29 +85,62 @@
       <div class="search-row">
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input aria-label="Buscar livros" placeholder="Busque por título ou autor..." [(ngModel)]="query" name="catalogSearch" (input)="onSearchInput()" (keydown.enter)="searchCatalog()" />
+          <input
+            aria-label="Buscar livros"
+            placeholder="Busque por título ou autor..."
+            [(ngModel)]="query"
+            name="catalogSearch"
+            (input)="onSearchInput()"
+            (keydown.enter)="searchCatalog()"
+          />
           @if (query || authorFilter) {
-            <button class="clear-search" aria-label="Limpar busca" (click)="clearSearch()">×</button>
+            <button class="clear-search" aria-label="Limpar busca" (click)="clearSearch()">
+              ×
+            </button>
           }
           @if (suggestions.length) {
             <div class="suggestion-list">
               @for (suggestion of suggestions; track suggestion) {
-                <button (click)="chooseSuggestion(suggestion)"><span class="suggestion-type">{{ suggestionKind === 'title' ? 'LIVRO' : 'AUTOR' }}</span>{{ suggestion }}</button>
+                <button (click)="chooseSuggestion(suggestion)">
+                  <span class="suggestion-type">{{
+                    suggestionKind === 'title' ? 'LIVRO' : 'AUTOR'
+                  }}</span
+                  >{{ suggestion }}
+                </button>
               }
             </div>
           }
         </div>
         <div class="search-kind" aria-label="Tipo de sugestão">
-          <button [class.selected]="suggestionKind === 'title'" [attr.aria-pressed]="suggestionKind === 'title'" (click)="toggleSuggestionKind('title')">Título</button>
-          <button [class.selected]="suggestionKind === 'author'" [attr.aria-pressed]="suggestionKind === 'author'" (click)="toggleSuggestionKind('author')">Autor</button>
+          <button
+            [class.selected]="suggestionKind === 'title'"
+            [attr.aria-pressed]="suggestionKind === 'title'"
+            (click)="toggleSuggestionKind('title')"
+          >
+            Título
+          </button>
+          <button
+            [class.selected]="suggestionKind === 'author'"
+            [attr.aria-pressed]="suggestionKind === 'author'"
+            (click)="toggleSuggestionKind('author')"
+          >
+            Autor
+          </button>
         </div>
-        <button class="button button-primary search-submit" (click)="searchCatalog()">Buscar <span aria-hidden="true">→</span></button>
+        <button class="button button-primary search-submit" (click)="searchCatalog()">
+          Buscar <span aria-hidden="true">→</span>
+        </button>
       </div>
 
       @if (authorFilter) {
-        <div class="filter-chip">Autor: {{ authorFilter }} <button aria-label="Remover filtro" (click)="authorFilter = ''; loadBooks()">×</button></div>
+        <div class="filter-chip">
+          Autor: {{ authorFilter }}
+          <button aria-label="Remover filtro" (click)="authorFilter = ''; loadBooks()">×</button>
+        </div>
       }
-      @if (message) { <p class="feedback" role="status" aria-live="polite">{{ message }}</p> }
+      @if (message) {
+        <p class="feedback" role="status" aria-live="polite">{{ message }}</p>
+      }
 
       @if (isLoading) {
         <p class="empty-state">Carregando livros…</p>
@@ -89,30 +149,68 @@
           @for (book of books; track book.id_livro) {
             <article class="book-card">
               <div class="cover-wrap">
-                <img class="book-cover" [src]="imageUrl(book.imagens[0]?.caminho)" [alt]="'Capa de ' + book.nome" />
+                <img
+                  class="book-cover"
+                  [src]="imageUrl(book.imagens[0]?.caminho)"
+                  [alt]="'Capa de ' + book.nome"
+                />
                 <span class="cover-label">KOGUI • EDIÇÃO INDEPENDENTE</span>
                 @if (isReader) {
-                  <button class="favorite-button" [class.is-favorite]="favoriteIds.has(book.id_livro)" [attr.aria-label]="favoriteIds.has(book.id_livro) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'" (click)="toggleFavorite(book)">
+                  <button
+                    class="favorite-button"
+                    [class.is-favorite]="favoriteIds.has(book.id_livro)"
+                    [attr.aria-label]="
+                      favoriteIds.has(book.id_livro)
+                        ? 'Remover dos favoritos'
+                        : 'Adicionar aos favoritos'
+                    "
+                    (click)="toggleFavorite(book)"
+                  >
                     {{ favoriteIds.has(book.id_livro) ? '♥' : '♡' }}
                   </button>
                 }
               </div>
               <div class="book-info">
                 <span class="book-author">{{ book.autor.nome }}</span>
-                <h3><button class="book-title-button" (click)="openBookDetails(book)">{{ book.nome }}</button></h3>
+                <h3>
+                  <button class="book-title-button" (click)="openBookDetails(book)">
+                    {{ book.nome }}
+                  </button>
+                </h3>
                 <p>{{ book.descricao }}</p>
-                <div class="book-meta"><span>{{ book.imagens.length }} imagens</span><button (click)="openBookDetails(book)">{{ isReader ? 'Quero ler ↗' : 'Ver detalhes ↗' }}</button></div>
+                <div class="book-meta">
+                  <span>{{ book.imagens.length }} imagens</span
+                  ><button (click)="openBookDetails(book)">
+                    {{ isReader ? 'Quero ler ↗' : 'Ver detalhes ↗' }}
+                  </button>
+                </div>
               </div>
             </article>
           }
         </div>
         <nav class="pagination" aria-label="Paginação do catálogo">
-          <button class="button button-outline button-small" [disabled]="currentPage === 1" (click)="changeCatalogPage(currentPage - 1)">← Anterior</button>
+          <button
+            class="button button-outline button-small"
+            [disabled]="currentPage === 1"
+            (click)="changeCatalogPage(currentPage - 1)"
+          >
+            ← Anterior
+          </button>
           <span>Página {{ currentPage }}</span>
-          <button class="button button-outline button-small" [disabled]="!hasNextPage" (click)="changeCatalogPage(currentPage + 1)">Próxima →</button>
+          <button
+            class="button button-outline button-small"
+            [disabled]="!hasNextPage"
+            (click)="changeCatalogPage(currentPage + 1)"
+          >
+            Próxima →
+          </button>
         </nav>
       } @else {
-        <div class="empty-state"><span class="empty-icon">✳</span><h3>Nenhum livro por aqui ainda</h3><p>Tente outra busca ou volte em breve para novas histórias.</p></div>
+        <div class="empty-state">
+          <span class="empty-icon">✳</span>
+          <h3>Nenhum livro por aqui ainda</h3>
+          <p>Tente outra busca ou volte em breve para novas histórias.</p>
+        </div>
       }
     </section>
   } @else if (view === 'favorites') {
@@ -120,142 +218,469 @@
       <span class="eyebrow eyebrow-dark">SUA ESTANTE</span>
       <h1>Livros guardados<span class="accent-dot">.</span></h1>
       <p class="section-subtitle">Uma lista especial de histórias para ler no seu tempo.</p>
-      @if (message) { <p class="feedback" role="status">{{ message }}</p> }
+      @if (message) {
+        <p class="feedback" role="status">{{ message }}</p>
+      }
       @if (books.length) {
         <div class="book-grid">
           @for (book of books; track book.id_livro) {
             <article class="book-card">
-              <div class="cover-wrap"><img class="book-cover" [src]="imageUrl(book.imagens[0]?.caminho)" [alt]="'Capa de ' + book.nome" /><button class="favorite-button is-favorite" aria-label="Remover dos favoritos" (click)="toggleFavorite(book)">♥</button></div>
-              <div class="book-info"><span class="book-author">{{ book.autor.nome }}</span><h3><button class="book-title-button" (click)="openBookDetails(book)">{{ book.nome }}</button></h3><p>{{ book.descricao }}</p><div class="book-meta"><button (click)="openBookDetails(book)">Ver detalhes ↗</button><button (click)="toggleFavorite(book)">Remover ×</button></div></div>
+              <div class="cover-wrap">
+                <img
+                  class="book-cover"
+                  [src]="imageUrl(book.imagens[0]?.caminho)"
+                  [alt]="'Capa de ' + book.nome"
+                /><button
+                  class="favorite-button is-favorite"
+                  aria-label="Remover dos favoritos"
+                  (click)="toggleFavorite(book)"
+                >
+                  ♥
+                </button>
+              </div>
+              <div class="book-info">
+                <span class="book-author">{{ book.autor.nome }}</span>
+                <h3>
+                  <button class="book-title-button" (click)="openBookDetails(book)">
+                    {{ book.nome }}
+                  </button>
+                </h3>
+                <p>{{ book.descricao }}</p>
+                <div class="book-meta">
+                  <button (click)="openBookDetails(book)">Ver detalhes ↗</button
+                  ><button (click)="toggleFavorite(book)">Remover ×</button>
+                </div>
+              </div>
             </article>
           }
         </div>
-      } @else { <div class="empty-state"><span class="empty-icon">♡</span><h3>Sua estante está esperando</h3><p>Salve os livros que chamarem sua atenção.</p><button class="button button-primary" (click)="view = 'catalog'; loadBooks()">Explorar livros</button></div> }
+      } @else {
+        <div class="empty-state">
+          <span class="empty-icon">♡</span>
+          <h3>Sua estante está esperando</h3>
+          <p>Salve os livros que chamarem sua atenção.</p>
+          <button class="button button-primary" (click)="view = 'catalog'; loadBooks()">
+            Explorar livros
+          </button>
+        </div>
+      }
     </section>
   } @else {
     <section class="workspace-section">
-      <span class="eyebrow eyebrow-dark">{{ isBackoffice ? 'ADMINISTRAÇÃO' : 'ESPAÇO DO ESCRITOR' }}</span>
-      <h1>{{ isBackoffice ? 'Painel da plataforma' : 'Suas publicações' }}<span class="accent-dot">.</span></h1>
-      <p class="section-subtitle">{{ isBackoffice ? 'Gerencie autores e todas as publicações.' : 'Cuide dos seus livros e compartilhe novas histórias.' }}</p>
-      @if (message) { <p class="feedback" role="status">{{ message }}</p> }
+      <span class="eyebrow eyebrow-dark">{{
+        isBackoffice ? 'ADMINISTRAÇÃO' : 'ESPAÇO DO ESCRITOR'
+      }}</span>
+      <h1>
+        {{ isBackoffice ? 'Painel da plataforma' : 'Suas publicações'
+        }}<span class="accent-dot">.</span>
+      </h1>
+      <p class="section-subtitle">
+        {{
+          isBackoffice
+            ? 'Gerencie autores e todas as publicações.'
+            : 'Cuide dos seus livros e
+      compartilhe novas histórias.'
+        }}
+      </p>
+      @if (message) {
+        <p class="feedback" role="status">{{ message }}</p>
+      }
 
       @if (isWriter) {
         <div class="management-card">
-          <div class="management-title"><span class="step-number">01</span><div><h2>Publicar um livro</h2><p>Preencha os dados e adicione pelo menos três imagens.</p></div></div>
+          <div class="management-title">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Publicar um livro</h2>
+              <p>Preencha os dados e adicione pelo menos três imagens.</p>
+            </div>
+          </div>
           <form class="management-form" (ngSubmit)="createBook()">
-            <label>Nome do livro<input required minlength="1" maxlength="180" [(ngModel)]="bookDraft.nome" name="bookName" /></label>
-            <label class="full-field">Descrição<textarea required rows="3" [(ngModel)]="bookDraft.descricao" name="bookDescription"></textarea></label>
-            <label class="file-field">Imagens do livro <span>JPEG, PNG ou WEBP · até 5 MB cada · mínimo 3 no total. Você pode selecionar arquivos em etapas.</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onImagesSelected($event)" /><small>{{ selectedImages.length }} imagem(ns) adicionada(s)</small></label>
+            <label
+              >Nome do livro<input
+                required
+                minlength="1"
+                maxlength="180"
+                [(ngModel)]="bookDraft.nome"
+                name="bookName"
+            /></label>
+            <label class="full-field"
+              >Descrição<textarea
+                required
+                rows="3"
+                [(ngModel)]="bookDraft.descricao"
+                name="bookDescription"
+              ></textarea>
+            </label>
+            <label class="file-field"
+              >Imagens do livro
+              <span
+                >JPEG, PNG ou WEBP · até 5 MB cada · mínimo 3 no total. Você pode selecionar
+                arquivos em etapas.</span
+              ><input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                (change)="onImagesSelected($event)"
+              /><small>{{ selectedImages.length }} imagem(ns) adicionada(s)</small></label
+            >
             @if (selectedImages.length) {
               <div class="image-edit-grid full-field">
                 @for (file of selectedImages; track $index) {
-                  <figure><img [src]="selectedImagePreviews[$index]" [alt]="file.name" /><figcaption>{{ file.name }}</figcaption><button type="button" class="image-remove" (click)="removeSelectedImage($index)" [attr.aria-label]="'Remover ' + file.name">×</button></figure>
+                  <figure>
+                    <img [src]="selectedImagePreviews[$index]" [alt]="file.name" />
+                    <figcaption>{{ file.name }}</figcaption>
+                    <button
+                      type="button"
+                      class="image-remove"
+                      (click)="removeSelectedImage($index)"
+                      [attr.aria-label]="'Remover ' + file.name"
+                    >
+                      ×
+                    </button>
+                  </figure>
                 }
               </div>
             }
-            <label class="check-field"><input type="checkbox" [(ngModel)]="bookDraft.disponivel" name="bookAvailable" /> Disponível no catálogo</label>
-            <button class="button button-primary" type="submit">Publicar livro <span>→</span></button>
+            <label class="check-field"
+              ><input type="checkbox" [(ngModel)]="bookDraft.disponivel" name="bookAvailable" />
+              Disponível no catálogo</label
+            >
+            <button class="button button-primary" type="submit">
+              Publicar livro <span>→</span>
+            </button>
           </form>
         </div>
       }
 
       @if (isBackoffice) {
         <div class="management-card">
-          <div class="management-title"><span class="step-number">01</span><div><h2>Cadastrar escritor</h2><p>O acesso do escritor é criado pela equipe administrativa.</p></div></div>
+          <div class="management-title">
+            <span class="step-number">01</span>
+            <div>
+              <h2>Cadastrar escritor</h2>
+              <p>O acesso do escritor é criado pela equipe administrativa.</p>
+            </div>
+          </div>
           <form class="management-form" (ngSubmit)="createWriter()">
-            <label>Nome<input required minlength="2" [(ngModel)]="writerCreateDraft.nome" name="writerName" /></label>
-            <label>E-mail<input required type="email" [(ngModel)]="writerCreateDraft.email" name="writerEmail" /></label>
-            <label>Login<input required minlength="3" [(ngModel)]="writerCreateDraft.login" name="writerLogin" /></label>
-            <label>Senha inicial<input required type="password" minlength="8" [(ngModel)]="writerCreateDraft.senha" name="writerPassword" /></label>
-            <button class="button button-primary" type="submit">Cadastrar escritor <span>→</span></button>
+            <label
+              >Nome<input
+                required
+                minlength="2"
+                [(ngModel)]="writerCreateDraft.nome"
+                name="writerName"
+            /></label>
+            <label
+              >E-mail<input
+                required
+                type="email"
+                [(ngModel)]="writerCreateDraft.email"
+                name="writerEmail"
+            /></label>
+            <label
+              >Login<input
+                required
+                minlength="3"
+                [(ngModel)]="writerCreateDraft.login"
+                name="writerLogin"
+            /></label>
+            <label
+              >Senha inicial<input
+                required
+                type="password"
+                minlength="8"
+                [(ngModel)]="writerCreateDraft.senha"
+                name="writerPassword"
+            /></label>
+            <button class="button button-primary" type="submit">
+              Cadastrar escritor <span>→</span>
+            </button>
           </form>
           @if (writers.length) {
-            <div class="writer-list"><h3>Escritores cadastrados</h3>@for (writer of writers; track writer.id_usuario) { <div><span class="writer-avatar">{{ writer.nome.slice(0, 1) }}</span><span><strong>{{ writer.nome }}</strong><small>{{ writer.email }}</small></span><span class="role-tag">ESCRITOR</span></div> }</div>
+            <div class="writer-list">
+              <h3>Escritores cadastrados</h3>
+              @for (writer of writers; track writer.id_usuario) {
+                <div>
+                  <span class="writer-avatar">{{ writer.nome.slice(0, 1) }}</span
+                  ><span
+                    ><strong>{{ writer.nome }}</strong
+                    ><small>{{ writer.email }}</small></span
+                  ><span class="role-tag">ESCRITOR</span>
+                </div>
+              }
+            </div>
           }
         </div>
       }
 
       <div class="management-card publications-card">
-        <div class="management-title"><span class="step-number">{{ isBackoffice ? '02' : '02' }}</span><div><h2>{{ isBackoffice ? 'Todas as publicações' : 'Seus livros' }}</h2><p>{{ isBackoffice ? 'Você pode editar qualquer livro da plataforma.' : 'Os livros indisponíveis ficam ocultos do catálogo público.' }}</p></div></div>
+        <div class="management-title">
+          <span class="step-number">{{ isBackoffice ? '02' : '02' }}</span>
+          <div>
+            <h2>{{ isBackoffice ? 'Todas as publicações' : 'Seus livros' }}</h2>
+            <p>
+              {{
+                isBackoffice
+                  ? 'Você pode editar qualquer livro da plataforma.'
+                  : 'Os livros indisponíveis ficam ocultos
+            do catálogo público.'
+              }}
+            </p>
+          </div>
+        </div>
         @if (books.length) {
           <div class="managed-books">
             @for (book of books; track book.id_livro) {
               <article class="managed-book">
                 <img [src]="imageUrl(book.imagens[0]?.caminho)" [alt]="'Capa de ' + book.nome" />
                 <div class="managed-book-content">
-                  <div class="managed-book-heading"><div><span class="book-author">{{ book.autor.nome }}</span><h3>{{ book.nome }}</h3></div><span class="status-pill" [class.unavailable]="!book.disponivel">{{ book.disponivel ? 'Disponível' : 'Oculto' }}</span></div>
-                  <label>Nome<input [(ngModel)]="editDrafts[book.id_livro].nome" [name]="'edit-name-' + book.id_livro" /></label>
-                  <label>Descrição<textarea rows="2" [(ngModel)]="editDrafts[book.id_livro].descricao" [name]="'edit-description-' + book.id_livro"></textarea></label>
-                  <label class="check-field"><input type="checkbox" [(ngModel)]="editDrafts[book.id_livro].disponivel" [name]="'edit-available-' + book.id_livro" /> Disponível no catálogo</label>
+                  <div class="managed-book-heading">
+                    <div>
+                      <span class="book-author">{{ book.autor.nome }}</span>
+                      <h3>{{ book.nome }}</h3>
+                    </div>
+                    <span class="status-pill" [class.unavailable]="!book.disponivel">{{
+                      book.disponivel ? 'Disponível' : 'Oculto'
+                    }}</span>
+                  </div>
+                  <label
+                    >Nome<input
+                      [(ngModel)]="editDrafts[book.id_livro].nome"
+                      [name]="'edit-name-' + book.id_livro"
+                  /></label>
+                  <label
+                    >Descrição<textarea
+                      rows="2"
+                      [(ngModel)]="editDrafts[book.id_livro].descricao"
+                      [name]="'edit-description-' + book.id_livro"
+                    ></textarea>
+                  </label>
+                  <label class="check-field"
+                    ><input
+                      type="checkbox"
+                      [(ngModel)]="editDrafts[book.id_livro].disponivel"
+                      [name]="'edit-available-' + book.id_livro"
+                    />
+                    Disponível no catálogo</label
+                  >
                   <div class="managed-image-editor">
-                    <strong>Imagens ({{ book.imagens.length - (imagesToRemove[book.id_livro]?.length ?? 0) + (editImages[book.id_livro]?.length ?? 0) }}/3 mín.)</strong>
+                    <strong
+                      >Imagens ({{
+                        book.imagens.length -
+                          (imagesToRemove[book.id_livro]?.length ?? 0) +
+                          (editImages[book.id_livro]?.length ?? 0)
+                      }}/3 mín.)</strong
+                    >
                     <div class="image-edit-grid">
                       @for (image of book.imagens; track image.id_imagem_livro) {
-                        <figure [class.marked-for-removal]="imagesToRemove[book.id_livro]?.includes(image.id_imagem_livro)">
-                          <img [src]="imageUrl(image.caminho)" [alt]="'Imagem ' + image.ordem + ' de ' + book.nome" />
-                          <button type="button" class="image-remove" (click)="toggleExistingImageRemoval(book.id_livro, image.id_imagem_livro)">{{ imagesToRemove[book.id_livro]?.includes(image.id_imagem_livro) ? 'Manter' : 'Remover' }}</button>
+                        <figure
+                          [class.marked-for-removal]="
+                            imagesToRemove[book.id_livro]?.includes(image.id_imagem_livro)
+                          "
+                        >
+                          <img
+                            [src]="imageUrl(image.caminho)"
+                            [alt]="'Imagem ' + image.ordem + ' de ' + book.nome"
+                          />
+                          <button
+                            type="button"
+                            class="image-remove"
+                            (click)="
+                              toggleExistingImageRemoval(book.id_livro, image.id_imagem_livro)
+                            "
+                          >
+                            {{
+                              imagesToRemove[book.id_livro]?.includes(image.id_imagem_livro)
+                                ? 'Manter'
+                                : 'Remover'
+                            }}
+                          </button>
                         </figure>
                       }
                       @for (file of editImages[book.id_livro] ?? []; track $index) {
-                        <figure><img [src]="editImagePreviews[book.id_livro][$index]" [alt]="file.name" /><figcaption>{{ file.name }}</figcaption><button type="button" class="image-remove" (click)="removeEditImage(book.id_livro, $index)">×</button></figure>
+                        <figure>
+                          <img [src]="editImagePreviews[book.id_livro][$index]" [alt]="file.name" />
+                          <figcaption>{{ file.name }}</figcaption>
+                          <button
+                            type="button"
+                            class="image-remove"
+                            (click)="removeEditImage(book.id_livro, $index)"
+                          >
+                            ×
+                          </button>
+                        </figure>
                       }
                     </div>
-                    <label class="file-field compact-file">Adicionar imagens <span>Pode escolher uma imagem por vez ou várias.</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onEditImagesSelected(book.id_livro, $event)" /></label>
+                    <label class="file-field compact-file"
+                      >Adicionar imagens <span>Pode escolher uma imagem por vez ou várias.</span
+                      ><input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        (change)="onEditImagesSelected(book.id_livro, $event)"
+                    /></label>
                   </div>
-                  <div class="managed-actions"><button class="button button-primary button-small" [disabled]="book.imagens.length - (imagesToRemove[book.id_livro]?.length ?? 0) + (editImages[book.id_livro]?.length ?? 0) < 3" (click)="saveBook(book)">Salvar alterações</button>@if (isWriter) { <button class="button button-outline button-small" (click)="toggleVisibility(book)">{{ book.disponivel ? 'Ocultar' : 'Publicar' }}</button> }</div>
+                  <div class="managed-actions">
+                    <button
+                      class="button button-primary button-small"
+                      [disabled]="
+                        book.imagens.length -
+                          (imagesToRemove[book.id_livro]?.length ?? 0) +
+                          (editImages[book.id_livro]?.length ?? 0) <
+                        3
+                      "
+                      (click)="saveBook(book)"
+                    >
+                      Salvar alterações
+                    </button>
+                    @if (isWriter) {
+                      <button
+                        class="button button-outline button-small"
+                        (click)="toggleVisibility(book)"
+                      >
+                        {{ book.disponivel ? 'Ocultar' : 'Publicar' }}
+                      </button>
+                    }
+                  </div>
                 </div>
               </article>
             }
           </div>
-        } @else { <div class="empty-state compact"><p>Nenhuma publicação cadastrada.</p></div> }
+        } @else {
+          <div class="empty-state compact">
+            <p>Nenhuma publicação cadastrada.</p>
+          </div>
+        }
       </div>
     </section>
   }
 </main>
 
 <footer class="site-footer">
-  <a class="footer-brand" href="#top" aria-label="Kogui Livros, início" (click)="goHome()"><span class="brand-mark" aria-hidden="true">K</span><span class="brand-name">kogui<span>livros</span></span></a>
+  <a class="footer-brand" href="#top" aria-label="Kogui Livros, início" (click)="goHome()"
+    ><span class="brand-mark" aria-hidden="true">K</span
+    ><span class="brand-name">kogui<span>livros</span></span></a
+  >
   <p>Histórias independentes. Novos mundos.</p>
-  <div class="footer-capivara"><img src="/capivara-boa-sorte.svg" alt="Uma capivara desejando boa sorte" /><span>Um capítulo de cada vez. <strong>Boa sorte!</strong></span></div>
+  <div class="footer-capivara">
+    <img src="/capivara-boa-sorte.svg" alt="Uma capivara desejando boa sorte" /><span
+      >Um capítulo de cada vez. <strong>Boa sorte!</strong></span
+    >
+  </div>
   <small>© 2026 Kogui Livros · Um projeto de publicação independente</small>
 </footer>
 
 @if (authOpen) {
   <div class="modal-backdrop" (click)="closeAuth()">
-    <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1" (keydown)="onDialogKeydown($event, 'auth')" (click)="$event.stopPropagation()">
+    <section
+      class="auth-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-title"
+      tabindex="-1"
+      (keydown)="onDialogKeydown($event, 'auth')"
+      (click)="$event.stopPropagation()"
+    >
       <button class="modal-close" aria-label="Fechar" (click)="closeAuth()">×</button>
       <span class="eyebrow eyebrow-dark">SUA PRÓXIMA HISTÓRIA</span>
       @if (authMode === 'login') {
-        <h2 id="auth-title">Que bom ter você de volta.</h2><p>Entre para guardar seus livros favoritos.</p>
+        <h2 id="auth-title">Que bom ter você de volta.</h2>
+        <p>Entre para guardar seus livros favoritos.</p>
         <form class="auth-form" (ngSubmit)="login()">
-          <label>Login ou e-mail<input required [(ngModel)]="loginDraft.identificador" name="identifier" autocomplete="username" /></label>
-          <label>Senha<input required type="password" [(ngModel)]="loginDraft.senha" name="password" autocomplete="current-password" /></label>
+          <label
+            >Login ou e-mail<input
+              required
+              [(ngModel)]="loginDraft.identificador"
+              name="identifier"
+              autocomplete="username"
+          /></label>
+          <label
+            >Senha<input
+              required
+              type="password"
+              [(ngModel)]="loginDraft.senha"
+              name="password"
+              autocomplete="current-password"
+          /></label>
           <button class="button button-primary" type="submit">Entrar <span>→</span></button>
         </form>
-        <p class="auth-switch">Ainda não tem conta? <button (click)="authMode = 'register'">Cadastre-se como leitor</button></p>
+        <p class="auth-switch">
+          Ainda não tem conta?
+          <button (click)="authMode = 'register'">Cadastre-se como leitor</button>
+        </p>
       } @else {
-        <h2 id="auth-title">Abra espaço para novas histórias.</h2><p>Crie sua conta de leitor gratuitamente.</p>
+        <h2 id="auth-title">Abra espaço para novas histórias.</h2>
+        <p>Crie sua conta de leitor gratuitamente.</p>
         <form class="auth-form" (ngSubmit)="registerReader()">
-          <label>Nome completo<input required minlength="2" [(ngModel)]="readerDraft.nome" name="readerName" autocomplete="name" /></label>
-          <label>E-mail<input required type="email" [(ngModel)]="readerDraft.email" name="readerEmail" autocomplete="email" /></label>
-          <label>Login<input required minlength="3" [(ngModel)]="readerDraft.login" name="readerLogin" autocomplete="username" /></label>
-          <label>Senha <span class="field-hint">mínimo de 8 caracteres</span><input required type="password" minlength="8" [(ngModel)]="readerDraft.senha" name="readerPassword" autocomplete="new-password" /></label>
-          <button class="button button-primary" type="submit">Criar minha conta <span>→</span></button>
+          <label
+            >Nome completo<input
+              required
+              minlength="2"
+              [(ngModel)]="readerDraft.nome"
+              name="readerName"
+              autocomplete="name"
+          /></label>
+          <label
+            >E-mail<input
+              required
+              type="email"
+              [(ngModel)]="readerDraft.email"
+              name="readerEmail"
+              autocomplete="email"
+          /></label>
+          <label
+            >Login<input
+              required
+              minlength="3"
+              [(ngModel)]="readerDraft.login"
+              name="readerLogin"
+              autocomplete="username"
+          /></label>
+          <label
+            >Senha <span class="field-hint">mínimo de 8 caracteres</span
+            ><input
+              required
+              type="password"
+              minlength="8"
+              [(ngModel)]="readerDraft.senha"
+              name="readerPassword"
+              autocomplete="new-password"
+          /></label>
+          <button class="button button-primary" type="submit">
+            Criar minha conta <span>→</span>
+          </button>
         </form>
-        <p class="auth-switch">Já tem conta? <button (click)="authMode = 'login'">Entrar</button></p>
+        <p class="auth-switch">
+          Já tem conta? <button (click)="authMode = 'login'">Entrar</button>
+        </p>
       }
-      @if (message) { <p class="feedback" role="status">{{ message }}</p> }
+      @if (message) {
+        <p class="feedback" role="status">{{ message }}</p>
+      }
     </section>
   </div>
 }
 
 @if (selectedBook) {
   <div class="modal-backdrop" (click)="closeBookDetails()">
-    <section class="auth-modal book-detail-modal" role="dialog" aria-modal="true" aria-labelledby="book-detail-title" tabindex="-1" (keydown)="onDialogKeydown($event, 'book')" (click)="$event.stopPropagation()">
-      <button class="modal-close" aria-label="Fechar detalhes" (click)="closeBookDetails()">×</button>
+    <section
+      class="auth-modal book-detail-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="book-detail-title"
+      tabindex="-1"
+      (keydown)="onDialogKeydown($event, 'book')"
+      (click)="$event.stopPropagation()"
+    >
+      <button class="modal-close" aria-label="Fechar detalhes" (click)="closeBookDetails()">
+        ×
+      </button>
       <div class="book-detail-layout">
         <div class="book-detail-gallery">
-          <img [src]="imageUrl(selectedBook.imagens[selectedBookImageIndex]?.caminho)" [alt]="'Imagem ' + (selectedBookImageIndex + 1) + ' de ' + selectedBook.nome" />
+          <img
+            [src]="imageUrl(selectedBook.imagens[selectedBookImageIndex]?.caminho)"
+            [alt]="'Imagem ' + (selectedBookImageIndex + 1) + ' de ' + selectedBook.nome"
+          />
           @if (selectedBook.imagens.length > 1) {
             <div class="gallery-controls">
               <button aria-label="Imagem anterior" (click)="changeDetailImage(-1)">←</button>
@@ -265,17 +690,31 @@
           }
         </div>
         <div class="book-detail-copy">
-          <span class="eyebrow eyebrow-dark">{{ selectedBook.autor.nome }} · {{ selectedBook.imagens.length }} imagens</span>
+          <span class="eyebrow eyebrow-dark"
+            >{{ selectedBook.autor.nome }} · {{ selectedBook.imagens.length }} imagens</span
+          >
           <h2 id="book-detail-title">{{ selectedBook.nome }}</h2>
           <p>{{ selectedBook.descricao }}</p>
           @if (isReader) {
-            <button class="button button-primary" (click)="toggleFavorite(selectedBook)">{{ favoriteIds.has(selectedBook.id_livro) ? 'Remover dos favoritos ♥' : 'Salvar nos favoritos ♡' }}</button>
+            <button class="button button-primary" (click)="toggleFavorite(selectedBook)">
+              {{
+                favoriteIds.has(selectedBook.id_livro)
+                  ? 'Remover dos favoritos ♥'
+                  : 'Salvar nos favoritos ♡'
+              }}
+            </button>
           }
         </div>
       </div>
       <div class="book-detail-thumbnails">
         @for (image of selectedBook.imagens; track image.id_imagem_livro; let index = $index) {
-          <button [class.selected]="selectedBookImageIndex === index" (click)="selectedBookImageIndex = index" [attr.aria-label]="'Ver imagem ' + (index + 1)"><img [src]="imageUrl(image.caminho)" [alt]="'Miniatura ' + (index + 1)" /></button>
+          <button
+            [class.selected]="selectedBookImageIndex === index"
+            (click)="selectedBookImageIndex = index"
+            [attr.aria-label]="'Ver imagem ' + (index + 1)"
+          >
+            <img [src]="imageUrl(image.caminho)" [alt]="'Miniatura ' + (index + 1)" />
+          </button>
         }
       </div>
     </section>

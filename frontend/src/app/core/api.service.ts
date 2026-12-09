@@ -2,12 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 
-import {
-  AuthResponse,
-  AutocompleteSuggestions,
-  Book,
-  User,
-} from './api.models';
+import { AuthResponse, AutocompleteSuggestions, Book, User } from './api.models';
 import { environment } from '../../environments/environment';
 
 const API_URL = `${environment.apiUrl}/api`;

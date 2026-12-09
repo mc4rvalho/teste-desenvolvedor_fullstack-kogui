@@ -4,6 +4,22 @@ Aplicação full stack para publicação e descoberta de livros, desenvolvida pa
 
 **Repositório:** [github.com/mc4rvalho/teste-desenvolvedor_fullstack-kogui](https://github.com/mc4rvalho/teste-desenvolvedor_fullstack-kogui)
 
+**Aplicação online:** [kogui-livros.vercel.app](https://kogui-livros.vercel.app/)
+
+**Documentação da API (Swagger):** [kogui-livros-api.onrender.com/docs](https://kogui-livros-api.onrender.com/docs)
+
+## Deploy online e limites do plano gratuito
+
+A interface Angular está publicada na Vercel e a API FastAPI está publicada no Render. A API usa PostgreSQL em produção; o arquivo local `backend/.env` não é enviado ao GitHub. As variáveis de ambiente de produção são configuradas nos painéis dos provedores.
+
+O serviço da API está no plano gratuito do Render. Esse plano é suficiente para uma demonstração, mas tem limitações importantes:
+
+- **Arquivos de imagem não são persistentes.** A API salva uploads em `/app/media`, no sistema de arquivos local do contêiner. Serviços gratuitos do Render não aceitam disco persistente; arquivos enviados podem desaparecer quando o serviço reinicia, recebe um novo deploy ou fica inativo e é suspenso. O banco pode continuar contendo os livros e os caminhos das imagens, mas as imagens correspondentes podem deixar de carregar. Para persistência duradoura seria necessário usar um serviço externo de armazenamento de objetos ou um serviço pago com disco persistente.
+- **A API pode demorar para responder após inatividade.** O Render suspende serviços gratuitos após 15 minutos sem tráfego. A primeira chamada seguinte pode levar cerca de um minuto enquanto a API inicia novamente.
+- **O PostgreSQL gratuito tem prazo e capacidade limitados.** Bancos Free do Render expiram 30 dias após a criação, têm limite de 1 GB e não incluem backups. Após a expiração, há 14 dias para fazer upgrade antes que o banco e os dados sejam excluídos. Portanto, a hospedagem gratuita serve para avaliação e demonstração, não para garantir disponibilidade ou retenção de dados em produção.
+
+As limitações do plano são da hospedagem, não das regras da aplicação. Para uma avaliação temporária, a API e o site continuam utilizáveis; evite contar com as imagens enviadas ou com os dados do banco como armazenamento permanente. Referências: [limitações dos serviços gratuitos do Render](https://render.com/docs/free) e [discos persistentes](https://render.com/docs/disks).
+
 ## Requisitos do teste
 
 - **Backend:** Python com FastAPI; regras de negócio, validações e autorização ficam na API.
